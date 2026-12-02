@@ -35,7 +35,7 @@ A README can introduce and link those guides. This rule does not start a bulk mo
 installs only `rules/`, `skills/`, `agents/` and itself, so `notes/` and `artifacts/` never reach a repository.
 
 For missing shared design tokens or brand assets, use [brand requests](skills/org-brand-request/SKILL.md).
-The organisation rule sends concrete requests to `unset-sh/brand` issues; the shared handoff stays here.
+The organisation rule sends concrete requests to `unset-sh/unset` issues labelled `brand` (org-0025); the shared handoff stays here.
 [`AGENTS.md`](AGENTS.md) and its [consumer template](templates/AGENTS.md) point to the relevant source or
 installed files. This is a procedure for assigned agents, not a running queue monitor.
 

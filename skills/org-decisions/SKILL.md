@@ -21,7 +21,7 @@ for organisation work.
 | [org-0005](records/org-0005-ai-working-material-lives-in-agent-kit.md) | AI working notes and artifacts live in agent-kit, grouped by task and excluded from the kit |
 | [org-0006](records/org-0006-developer-tooling-lives-in-tooling.md) | Shared developer tooling lives in public `unset-sh/tooling`; `.github` retains organisation metadata and community defaults |
 | [org-0007](records/org-0007-backend-web-and-deployment-boundaries.md) | Backend, web and deployment have separate ownership; capability contracts and runtime-appropriate adapters replace the server-kit and standalone messaging proposals |
-| [org-0008](records/org-0008-brand-requests-use-issues.md) | Brand requests use issues; shared handoff instructions and AI working material live in agent-kit |
+| [org-0008](records/org-0008-brand-requests-use-issues.md) | Brand requests use issues (the queue moves to `unset-sh/unset` by org-0025); shared handoff instructions and AI working material live in agent-kit |
 | [org-0009](records/org-0009-maps-refresh-through-shared-tooling.md) | Maintained maps refresh automatically through shared tooling; human meaning remains reviewed |
 | [org-0010](records/org-0010-staged-delivery-on-main.md) | Work enters `staging` and only a person promotes it to `main`, which then releases on its own; tooling, agent-kit, `.github` and docs work on `main` alone, with no releases |
 | [org-0011](records/org-0011-presentation-is-rendering-and-workflows-retired.md) | `presentation` is renamed `rendering`; `unset-sh/tooling` replaces `unset-sh/workflows` |
@@ -37,6 +37,7 @@ for organisation work.
 | [org-0022](records/org-0022-openfga-replaces-cerbos.md) | OpenFGA replaces Cerbos as backend's authorization engine, behind the same port; our database stays the source of truth; datastore, sync and transport settled by a spike |
 | [org-0023](records/org-0023-deployment-moves-into-the-product-repository.md) | Deployment moves into `unset-sh/unset` as `deploy/`, with `services/<name>/` grouped by service and `environments/<env>/` apart; `deploy/` starts clean |
 | [org-0024](records/org-0024-runtime-openapi-documentation.md) | The official Elysia plugin generates OpenAPI documentation; stop committing YAML, preserving TypeBox route schemas, Eden declarations and contract tests |
+| [org-0025](records/org-0025-brand-and-rendering-repositories-retire.md) | Brand releases from `unset-sh/unset` (`brand-v<version>`), brand requests are `unset-sh/unset` issues labelled `brand`, and the brand and rendering repositories may be deleted once nothing points at them |
 
 ## Before you decide something
 

@@ -5,6 +5,13 @@ a repository takes a commit of `main`, and reads here what changed since the com
 
 Entries go under the date the change is merged into `main`, newest first, one heading per date.
 
+## 2026-12-02
+
+- Add org-0025 (Alex, 2026-12-02): brand releases from `unset-sh/unset` as `brand-v<version>`, rendering stays
+  unpublished, and brand requests are `unset-sh/unset` issues labelled `brand`, superseding org-0008 point 1.
+  `unset-sh/brand` and `unset-sh/rendering` may be deleted once nothing points at them. `rules/org.md` and
+  `org-brand-request` name the new queue.
+
 ## 2026-11-27
 
 - Add org-0024 (Alex, 2026-11-27): use the official Elysia OpenAPI plugin and stop committing generated YAML.
