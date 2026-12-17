@@ -167,9 +167,33 @@ Reuse the existing [documentation standard](../../../skills/org-documentation/st
 
 Use the standard's two reader paths: **Learn and use** for users, and **Understand and contribute** for developers. Choose the Diátaxis format by the reader's need: tutorial for guided learning, how-to guide for a task, reference for precise supported behaviour, or explanation for mechanisms and reasons. Audiences and formats are separate choices; no feature needs every combination, and a page useful to both audiences should be linked rather than duplicated.
 
+#### Documentation placement policy
+
+Undercar's shared guidance defines the placement rules; each repository's existing documentation index or contributor guide maps them to actual paths and navigation. Keep that map short and in one authoritative location, with audience entry points, capability homes, reference locations and the decision-record convention. No new manifest or universal folder layout is required. Follow a framework's maintained documentation conventions where applicable. These are design requirements for later adoption, not changes to installed rules.
+
+| Content being written | Logical home |
+| --- | --- |
+| What the project does, who it helps and its principles | Project overview; link the developer overview for stack, repository map and setup |
+| A guided first success | Tutorials under the relevant audience/capability entry point |
+| Instructions for an already-understood task | How-to guides in that capability's home; troubleshooting belongs with the affected task |
+| Mechanisms, boundaries, patterns and tradeoffs | Topic explanations for that capability; shared architecture belongs in the developer architecture section |
+| Exact API, event, command or configuration contracts | The authoritative reference section; update generator inputs when reference is generated |
+| A consequential choice and its rationale | The repository's existing decision record; link it from the maintained explanation |
+| Examples | Beside the task or concept they teach; runnable sources follow existing example/test conventions and are linked from the page |
+
+Before writing, find the subject through the documentation index and search existing pages. Choose the reader and purpose, then extend the existing home if it already answers that question. Create a page only for a distinct reader need or when splitting improves navigation. Add its navigation link and relevant cross-links in the same change; no orphan pages, duplicate factual authorities or empty category scaffolding. A feature name alone is not a reason to create a separate tutorial, guide, reference and explanation.
+
+For example, adding reactions to an existing chat capability should extend the relevant chat user guide, amend the developer explanation only where understanding changes, and update affected API reference. It should not create an unrelated “new reactions documentation” section. This is an illustrative placement decision, not an Unset-specific rule.
+
+Use the same policy in four modes: **establish** a minimal map and essential pages when documentation is absent; **extend/correct** existing homes as behaviour changes; **review** accuracy and reader success within a bounded scope; **reorganise/rewrite** scattered material while retaining useful content and repairing links/redirects. Reorganisation is not implicit permission for a repository-wide rewrite.
+
+The completion check is practical: can a reader find the page from the appropriate entry point, perform its example with stated prerequisites and expected results, and follow links to deeper explanation or reference? Check example versions and meaningful failure cases where relevant. Use a fresh-reader walkthrough for substantial new documentation when available, and distinguish that from agent review or mechanical checks. Record remaining gaps without claiming reader validation that did not happen.
+
+This applies the existing standard's Diátaxis approach and draws on [Django's explicit documentation categories](https://docs.djangoproject.com/en/5.2/#how-the-documentation-is-organized), [Write the Docs' source and discoverability principles](https://www.writethedocs.org/guide/writing/docs-principles/) and [Google's sample-code guidance](https://developers.google.com/tech-writing/two/sample-code). Reuse their principles rather than importing a product-specific tree or another complete style guide.
+
 Reusable prompt outline:
 
-> Compare the affected behaviour and existing documentation with current code and accepted decisions. Identify what users and developers need to understand, then make the smallest relevant documentation update using the existing standard and Diátaxis. Preserve correct material. Explain practical outcomes, important mechanisms and tradeoffs with a concrete example and a visual where useful. Distinguish implemented behaviour, proposals and unverified assumptions. Report the pages changed, checks performed and remaining gaps.
+> Compare the affected behaviour and existing documentation with current code and accepted decisions. Locate the subject in the repository’s documentation map, identify the audience and page purpose, then make the smallest relevant update using the existing standard and Diátaxis. Update navigation and cross-links when adding or moving a page. Preserve correct material. Explain practical outcomes, important mechanisms and tradeoffs with a concrete example and a visual where useful. Distinguish implemented behaviour, proposals and unverified assumptions. Report the pages changed, checks performed and remaining gaps.
 
 | Trigger | Proportionate response |
 | --- | --- |
