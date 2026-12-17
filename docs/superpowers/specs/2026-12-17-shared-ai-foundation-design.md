@@ -1,4 +1,4 @@
-# Shared AI foundation for unset-sh
+# Foregoer: the shared AI harness for unset-sh
 
 Status: proposal for review, 2026-12-17. No implementation or repository rename is authorized by this document. Current agent-kit baseline: `8badf12` after the documentation-pipeline cleanup. Everything described as a target below is proposed, not deployed or enforced.
 
@@ -10,21 +10,13 @@ Alex selected agent-kit as the shared foundation, Serena for code navigation, Op
 
 This proposal does not install tools, provision a VM, send repository content to an embedding provider, change shipped rules, move existing services, or retire existing tools. Those actions require a subsequent implementation scope after review.
 
-## Naming
+## Name and repository identity
 
-Alex prefers a distinctive harness name in the direction of **Trendsetter**, rather than a functional repository name. Candidates below are not checked for naming or trademark availability; none is selected.
+**Foregoer** is the chosen name for the shared AI harness. Alex selected it on 2026-12-17. “Foregoer by unset” describes its relationship to the organization.
 
-| Candidate | Why it fits |
-| --- | --- |
-| Trendsetter | Alex's example: establishes a direction and a standard |
-| Pacesetter | Sets the standard and keeps work moving; recommended candidate |
-| Pathfinder | Finds a route through code, sources, and context |
-| Trailblazer | Explores and moves work forward |
-| Wayfinder | A quieter, more exploratory tone |
-| Outrider | Scouts ahead; fits future background agents |
+The current repository remains `unset-sh/agent-kit`. References to agent-kit below identify that existing repository, its files, and its distribution mechanism; Foregoer names the proposed harness. This design-only PR does not rename the repository or change consumer paths.
 
-
-Naming is pending Alex's choice. Continue using agent-kit in paths and references. A later rename must update consumers, sync sources, workflow references, documentation, and the organization map; do not rely solely on GitHub redirects.
+A future repository rename, if requested, must update consumers, sync sources, workflow references, documentation, and the organization map; do not rely solely on GitHub redirects.
 
 ## Approaches considered
 
@@ -184,11 +176,11 @@ The later worker design must cover scheduling, cancellation, cleanup, artifact r
 
 ## Review decisions and staged delivery
 
-Agreed direction: shared foundation, three clients, Serena/OpenSpec/pgvector, Langfuse measurement, hosted embeddings preferred, shared tools first and workers later.
+Agreed direction: Foregoer as the harness name, shared foundation, three clients, Serena/OpenSpec/pgvector, Langfuse measurement, hosted embeddings preferred, shared tools first and workers later.
 
 Still to approve before the affected implementation step:
 
-- Final repository name and explicit expansion beyond today's text-only kit policy.
+- Explicit expansion beyond today's text-only kit policy. A repository rename is a separate future action, not required to review this design.
 - Embedding provider/model, spending cap, source classes allowed off-host, and telemetry retention.
 - VM placement/capacity, deployment owner/path, authentication mechanism, backup retention/recovery objectives.
 
