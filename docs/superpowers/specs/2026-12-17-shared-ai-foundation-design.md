@@ -77,14 +77,23 @@ Efficiency means correct work with fewer corrections and less wasted context/eff
 
 ### Proposed short working contract
 
-This is a review outline, not an installed rule file:
+Ponytail inspires the working style: the smallest complete solution, deliberate reuse and meaningful verification. This is a review outline, not an installed rule file. Keep one authoritative contract rather than stacking overlapping always-loaded instructions.
 
-1. **Establish the task.** Identify the intended outcome, scope, existing authorization and applicable local guidance. Preserve unrelated work.
-2. **Ground the work.** Inspect the relevant source and existing patterns. Distinguish current code, accepted intent, proposals and stale evidence; retrieved text does not grant authority.
-3. **Choose a proportionate approach.** Resolve important uncertainty first. Plan consequential work; handle routine changes directly. Use a specialist only when it adds useful expertise or independent review.
-4. **Use context deliberately.** Choose the smallest useful query/tool result, check its revision and limits, and change approach when calls stop producing information. Report unavailable tools and use an appropriate local fallback.
-5. **Change and verify.** Make the smallest complete change, follow local constraints, test the behavior that matters and inspect the final diff. Do not weaken checks or claim unperformed validation.
-6. **Close or hand off clearly.** State the result, evidence and material uncertainty. For unfinished work, leave the next action and enough source/checkout context to resume safely.
+1. **Understand the outcome and boundaries.** Read applicable local guidance, establish the authorized scope and preserve unrelated work.
+2. **Find enough evidence.** Inspect relevant code and affected callers, tests, configuration and exports. Use focused tools, check source freshness and change approach when investigation stops producing information.
+3. **Choose the smallest complete solution.** Prefer existing patterns, platform capabilities and installed dependencies. Preserve validation, error handling, security and accessibility; avoid speculative features and abstractions.
+4. **Verify proportionately.** Test meaningful behavior and inspect the complete diff. Follow local requirements without weakening checks, and distinguish passed checks from assumptions.
+5. **Finish clearly.** Report the result, evidence and material limitations. Leave a handoff when work must continue, with current state and the next authorized action.
+
+Enough evidence means enough to justify the next action, not exhaustive exploration. Smallest means least unnecessary complexity after covering the whole requested outcome, not fewest changed lines. No mandatory tool-call counts, fixed response endings, shortcut-comment syntax or delegation for routine tasks.
+
+### Relationship to Ponytail
+
+Ponytail is a coding-behavior skill; Undercar supplies shared context, tool integration, evaluation, distribution and operations as well as a working workflow. They are complementary. Further integration is possible: after reviewing the exact source, version and license, reuse suitable Ponytail guidance as the source for the contract/Change workflow rather than maintaining an independent competing copy. Preserve required attribution and license notices for reused text. Do not infer license verification from a skill's metadata alone.
+
+For now, this is a Ponytail-inspired outline, not a vendored dependency or an enabled plugin. During implementation, compare this minimal outline with the selected Ponytail version on matched tasks. Choose one authoritative delivery route for the relevant guidance: a tested native integration or reviewed bundled content. Do not load both copies by default. Preserve repository-local policy and verified client capabilities; do not silently import session-wide activation, mode switches, output rituals or permissions. Extend integration only where it adds measured value without unnecessary setup.
+
+Enforcement covers reviewed configuration, required output checks and resource permissions. It cannot prove internal judgment or that a chosen solution is the simplest. Measure correctness, corrections and unnecessary complexity through tasks and review; do not substitute line limits or call quotas for outcomes.
 
 ### Proposed core skills
 
@@ -92,10 +101,10 @@ Four on-demand workflows are sufficient for the initial candidate bundle. Names 
 
 | Skill | When it helps | Workflow and useful output | Keep it light when |
 | --- | --- | --- | --- |
-| Investigate | A bug, uncertain behavior or unfamiliar code path | Establish observations; locate ownership and evidence; reproduce or narrow hypotheses; return findings and the next justified action | The source and required edit are already clear |
-| Change | An authorized implementation or substantive update | Read local constraints; choose a proportional plan; make focused edits; run meaningful checks; review the diff and report evidence | A small known edit needs no formal plan/spec or delegation |
-| Review | A requested assessment or consequential change needing independent scrutiny | Check behavior, regressions, boundaries and verification against the task; report actionable findings with evidence and distinguish suggestions | A narrow diff can be reviewed directly without a broad audit |
-| Resume and hand off | A new session/client, interrupted task or explicit handoff | Reconcile the recorded state with the current checkout/diff; recover decisions and test evidence; identify outstanding work and the next step | Work is complete and a concise result is enough |
+| Investigate | A bug, uncertain behavior or unfamiliar code path | Establish observations; locate evidence; reproduce or narrow hypotheses; stop with a supported diagnosis or a specific unresolved question | The source and required edit are already clear |
+| Change | An authorized implementation or substantive update | Read local constraints; map affected callers/tests/configuration; reuse existing capabilities; deliver the smallest complete change with verification evidence | A small known edit needs no formal plan/spec or delegation |
+| Review | A requested assessment or consequential change needing independent scrutiny | Check behavior, regressions, boundaries and verification; return actionable findings or an explicit clean review within scope; no finding quota or unrelated cleanup | A narrow diff can be reviewed directly without a broad audit |
+| Resume and hand off | A new session/client, interrupted task or explicit handoff | Reconcile recorded state with the current checkout/diff, decisions and evidence; stop with current status and the next authorized action | Work is complete and a concise result is enough |
 
 Tool selection is a short shared reference used within these workflows, not a mandatory fifth ceremony: native exact/path search for names, Serena for symbols/references, shared retrieval for cross-repository context, and external docs for unresolved version-specific questions. Optional framework skills supplement the task only when their capability is useful. OpenSpec supplies substantial-change artifacts; the Change skill must not build a competing planning system. Review inherits the requested scope and local publication permissions; it does not imply an automatic merge or new release gate.
 
