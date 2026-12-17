@@ -1,8 +1,10 @@
 # Foregoer Implementation Plan
 
-> **For agentic workers:** When execution is explicitly authorized, use superpowers:executing-plans to implement this plan task-by-task. Steps use checkboxes for tracking. Current authorization is documentation only: do not execute this plan, create scaffolding, install packages, provision infrastructure, or restart services.
+> **For agentic workers:** When execution is explicitly authorized, use superpowers:executing-plans to implement this plan task-by-task. Steps use checkboxes for tracking. Current authorization is documentation only: do not execute this plan, create the foregoer repository, scaffold code, install packages, provision infrastructure, or restart services.
 
 **Goal:** Deliver a measured, public-document context pilot shared by Codex, Claude Code, and Cursor, with portable deployment definitions and a small reviewed client bundle.
+
+**Target repository:** Fresh `unset-sh/foregoer`; this planning PR remains in legacy agent-kit until execution is authorized.
 
 **Architecture:** Two thin processes, context and indexer, share one knowledge package. Git owns authoritative documents; PostgreSQL owns a rebuildable full-text/vector index. Client configuration and private infrastructure remain distinct from the service implementation.
 
@@ -14,12 +16,12 @@
 
 - No implementation or deployment is authorized by this document. All tasks below are unchecked future work.
 - Initial access: Alex using Codex, Claude Code, and Cursor.
-- Pilot: explicitly approved public documents and public-safe queries only; selected unset docs plus shared agent-kit/.github guidance.
+- Pilot: explicitly approved public documents and public-safe queries only; selected unset docs plus current Foregoer/.github guidance, with legacy agent-kit sources only where still authoritative during migration.
 - Total pilot budget: $5 USD. Compare two low-cost OpenRouter embedding candidates; NVIDIA optional. No recurring paid service assumption.
 - Trace retention: 30 days. Raw conversation logging off. Store benchmark definitions and selected comparison results in Git.
 - No private source ingestion in the pilot. Private/local-only support is a later scope, not accidentally enabled by the data model.
-- Current repository name and sync destinations stay until an explicit, compatible migration is reviewed. No repository rename, automatic bundle updates, or bulk tool retirement.
-- Service code may live in agent-kit under the accepted design, but distribution stays a small reviewed bundle. Update existing policy/checks explicitly rather than weakening them to pass.
+- Create a fresh foregoer repo only after explicit execution authorization. Do not rename agent-kit. Keep legacy sync and consumers operational until separately reviewed migration; no automatic bundle updates or blanket deletion.
+- New code and the reviewed shared bundle belong in Foregoer. Agent-kit remains legacy; preserve its existing policy/checks and selectively port relevant assets with provenance. Do not copy its entire configuration into the new repo.
 - No background coding workers, orchestrator, whole-code embeddings, external reranking, or model judges in this pilot.
 - One indexing job at a time initially. Hosted provider failure degrades to full-text search; Langfuse failure does not block queries.
 - Existing Langfuse remains a separate deployment and is currently stopped. Restart requires deployment authorization, not merely approval of this plan.
@@ -34,7 +36,7 @@ Alex approved reorganizing this plan into five sequential milestones. Each produ
 | 1. Prove the connection | Reviewed corpus, minimal endpoint, authenticated three-client smoke test | Implementation authorization |
 | 2. Reliable text retrieval | Reproducible database fixture, ingestion, citations, baseline evaluation | Milestone 1 contracts |
 | 3. Measured semantic retrieval | Budgeted embeddings, hybrid search, Langfuse comparisons | Milestone 2 baseline; provider and data-policy review before paid calls |
-| 4. Package the working setup | Managed adapters, OpenSpec/Serena integration, portable deployment assets | Working and evaluated core |
+| 4. Package the working setup | Managed adapters, integration, migration/enforcement checks, portable deployment assets | Working and evaluated core |
 | 5. Prepare deployment | Private infrastructure plan, recovery validation, controlled rollout | Separate deployment authorization before any live changes |
 
 Choose and test MCP transport/authentication in Milestone 1. Exact homelab routing, VM identity, and secrets remain Milestone 5 decisions. If a disposable environment cannot exercise the selected authentication mechanism, record that gate as incomplete rather than claiming client parity. Start with Alex and explicit repository permissions; no team-management UI or general identity platform.
@@ -51,11 +53,12 @@ Before paid calls in Milestone 3: select exact model/provider routes, verify rat
 
 ## File and interface map
 
-All paths below are proposed future files unless identified as existing. No empty package or directory is created until its task needs it.
+Paths below are relative to the future foregoer repository unless explicitly prefixed with another repo. Legacy files live in agent-kit and must not be assumed present in Foregoer. No repository, file scaffold, or empty package is created during planning.
 
 | Area | Files | Responsibility |
 | --- | --- | --- |
-| Existing distribution | `sync.mjs`, `checks/sync.test.mjs`, `checks/shipped.test.mjs`, `rules/*.md`, `templates/AGENTS.md`, `templates/CLAUDE.md` | Preserve tested sync behavior; make changes explicit |
+| Legacy references | agent-kit: `sync.mjs`, `checks/*.mjs`, `rules/*.md`, `templates/` | Inventory and selectively port useful behavior; preserve old consumers |
+| Consumer migration | Foregoer: `scripts/migrate-consumer.ts`, `scripts/doctor.ts`, `checks/consumer-migration.test.ts`, `checks/consumer-policy.test.ts` | Reviewed path changes, compatibility checks, and enforceable config policy |
 | Consumer definitions | `templates/clients/{codex,claude,cursor}/`, `templates/sources/schema.json`, `templates/sources/public.example.json`, `tools/catalog.json` (minimal core profiles first) | Canonical bundle inputs and source contract |
 | Export | `scripts/export-clients.ts`, `checks/client-export.test.ts` | Client-specific adapters from shared definitions |
 | Shared types | `packages/knowledge/src/contracts.ts` | Manifest, identity, query/result, index, provider contracts |
@@ -64,20 +67,20 @@ All paths below are proposed future files unless identified as existing. No empt
 | Evaluation | `evaluations/datasets/public-context.json`, `evaluations/run.ts`, `evaluations/reports/` | Versioned corpus/query cases and comparisons |
 | Deployment | `deploy/services/{context,postgres}/compose.yaml`, `deploy/environments/example/compose.yaml`, `deploy/environments/example/settings.env.example`, `deploy/checks/`, app Dockerfiles | Portable assets, not private deployment |
 
-Each runtime workspace gets its own manifest; the root declares `apps/*` and `packages/*` and one `bun.lock`. Keep the current `bun run check` tests intact and extend that command to include new checks as they exist. Do not add a generic utilities package or move existing tests solely for symmetry.
+Each runtime workspace gets its own manifest; the root declares `apps/*` and `packages/*` and one `bun.lock`. Define Foregoer's `bun run check` from its own tests. Keep agent-kit's existing 56-test suite intact in that repo; do not claim those tests validate new runtime code. Do not add a generic utilities package or move existing tests solely for symmetry.
 
 ## Milestone 1: Prove the connection
 
-**Files:** Create `docs/compatibility.md`, `templates/sources/schema.json`, `templates/sources/public.example.json`, `evaluations/datasets/public-context.json`, `apps/context/src/{main,mcp}.ts`, and `checks/connection-smoke.test.ts`. Modify root workspace configuration when this first runnable app needs it. Reconcile only relevant existing policy/checks in `CLAUDE.md` and `rules/`; keep `sync.mjs` destinations unchanged.
+**Files:** Create `docs/compatibility.md`, `templates/sources/schema.json`, `templates/sources/public.example.json`, `evaluations/datasets/public-context.json`, `apps/context/src/{main,mcp}.ts`, and `checks/connection-smoke.test.ts`. After execution authorization, create the fresh repo with reviewed visibility/license/settings and minimal policy, then add workspace configuration when the first runnable app needs it. Selectively port agreed guidance; leave legacy sync destinations intact in agent-kit.
 
 **Interfaces:** A version-1 `SourceManifest` declares approved origin, integration branch, included paths, document states, and external-processing policy. Pilot sources require `visibility: "public"`; passage export also requires `externalProcessing: "allowed"`. States are `current | proposed | historical | superseded`. Start with an MCP `status` operation against fixtures; never describe fixture results as a live index. Authentication resolves a server-side `AccessContext` for Alex and authorized repositories, not tool-supplied identity claims.
 
-- [ ] Select a small explicit public-document allowlist from unset, agent-kit, and .github. Review contradictions, authority/status, and supersession before indexing. Record actual paths and revisions, not just repository names. Use about 20 real questions with expected sources, no-answer cases, and clear success criteria; reserve a subset for final comparison rather than tuning every case.
+- [ ] Select a small explicit public-document allowlist from unset, Foregoer, and .github, plus explicitly selected still-authoritative legacy agent-kit documents. Review contradictions, authority/status, and supersession before indexing. Record actual paths and revisions, not just repository names. Use about 20 real questions with expected sources, no-answer cases, and clear success criteria; reserve a subset for final comparison rather than tuning every case.
 - [ ] Record tested Bun/client/MCP SDK versions and choose the transport/authentication mechanism supported by all three clients. Record native configuration requirements and the intended homelab connection model; do not introduce a custom auth system solely for this pilot.
 - [ ] Write tests rejecting private manifests, unknown states, arbitrary origins/path escapes, missing credentials, invalid/revoked identities, and unauthorized scopes. Confirm failures using `bun test checks/connection-smoke.test.ts` before implementing the endpoint and source validation.
 - [ ] Implement the smallest fixture-backed endpoint with explicit authenticated scope. Use minimal native configuration in each client; do not build the managed exporter, full tool catalog, or framework profiles yet. Do not expose a network service with test identities outside its isolated test environment.
 - [ ] Demonstrate connection, successful status retrieval, and denied access in Codex, Claude Code, and Cursor using the chosen transport/authentication path. Record differences and incomplete gates.
-- [ ] Run the existing `bun run check` plus new tests. Commit the compatibility contract and working smoke test as a focused reviewable change.
+- [ ] Run Foregoer's `bun run check`; record which legacy checks were ported and why. Keep old agent-kit consumers unaffected. Commit the compatibility contract and smoke test as a focused reviewable change.
 
 **Exit:** The selected connection method actually works across the three clients, and the initial source/evaluation corpus is reviewed. No hosted embeddings, production deployment, or org-wide client changes.
 
@@ -119,20 +122,25 @@ Each runtime workspace gets its own manifest; the root declares `apps/*` and `pa
 
 ## Milestone 4: Package the working setup
 
-**Files:** Create `templates/clients/{codex,claude,cursor}/`, minimal `tools/catalog.json`, `scripts/export-clients.ts`, `checks/client-export.test.ts`, and `checks/context-pilot.test.ts`. Add app Dockerfiles, `deploy/services/{context,postgres}/compose.yaml`, `deploy/environments/example/{compose.yaml,settings.env.example}`, `deploy/checks/compose.test.ts`, and `deploy/README.md`. Modify sync only through an expressly reviewed managed-path migration.
+**Files:** Create `templates/clients/{codex,claude,cursor}/`, minimal `tools/catalog.json`, `scripts/export-clients.ts`, `checks/client-export.test.ts`, and `checks/context-pilot.test.ts`. Add app Dockerfiles, `deploy/services/{context,postgres}/compose.yaml`, `deploy/environments/example/{compose.yaml,settings.env.example}`, `deploy/checks/compose.test.ts`, and `deploy/README.md`. Add `scripts/{migrate-consumer,doctor}.ts` and migration/policy tests. Modify consumer destinations only through an expressly reviewed migration; leave agent-kit sync behavior unchanged for unmigrated consumers.
 
 **Interfaces:** `exportClients(bundle, targetRoot, mode: "check" | "write")` reports managed changes/conflicts. Exact reviewed bundle revisions supply guidance; user-edited files are not overwritten. OpenSpec owns its generated artifacts. Compose uses stable project/storage identities, pinned images, health checks, a separate migration action, and explicit environment assembly.
 
-- [ ] Derive client templates from the configurations proven in Milestone 1. Test idempotence, user-edit conflicts, path escapes, unmanaged settings preservation, and server code excluded from the distributed bundle. Preserve the current root `sync.mjs` entry point/consumer compatibility during migration.
+- [ ] Derive client templates from the configurations proven in Milestone 1. Test idempotence, user-edit conflicts, path escapes, unmanaged settings preservation, and server code excluded from the distributed bundle. Keep the legacy agent-kit entry point operational for unmigrated consumers; the new Foregoer bundle uses its own explicit source and managed-file contract.
 - [ ] Test pinned OpenSpec in a disposable fixture, document file ownership, and ensure Foregoer does not regenerate the same artifacts. Verify a change/resume flow and a Serena code lookup in each client. Report any client/version limitations instead of claiming parity from discovery alone.
 - [ ] Keep the catalog limited to the working core. Document optional framework integrations already discussed, including Drizzle, but defer implementing the full profile catalog until a concrete task needs it. Do not change permission grants or install unrelated tools.
 - [ ] Add Compose checks rejecting unpinned images, secret values in examples, database host-port exposure, privileged containers/host sockets, and release-dependent volume names. Keep test fixture port access isolated and explicit; it is not the production exposure policy.
 - [ ] Implement portable modules and a safe example assembly with one clear override per module. Fit the proposed 4-vCPU/8-GiB VM budget with OS headroom, using measurements to choose service limits. Validate using the pinned Compose CLI and dummy secrets with `config --quiet`.
 - [ ] In an authorized disposable environment, test migrations, dependency failure, retries/restarts, release A-to-B data persistence, backup/restore, and refusal of incompatible-schema rollback. Explain that image rollback does not undo migrations.
 - [ ] Run cross-client acceptance for public-doc retrieval, branch/index mismatch, unavailable-service fallback, source revocation, and model switching. Run the full repository checks and document actual results.
+- [ ] Inventory unset's agent-related tracked/ignored assets and references without reading secrets. Record each exact path as keep-local, migrate, retire, or owner-private. Preserve domain instructions, project skills, OpenSpec work, source manifests, local credentials, and deployed service assets. Do not use wildcard `.agents` removal.
+- [ ] Implement migration with check/dry-run output, refusal of modified or unowned files, reviewed removals only, provenance preservation, and rollback to the prior bundle/configuration. Test on a disposable unset-like consumer before editing the actual monorepo.
+- [ ] Add `doctor` checks for pinned source/hash integrity, correct native adapters, conflicting legacy paths, and authenticated endpoint availability. Separate offline configuration checks from live readiness. A wrapper or supported client hook is a default workflow, not a proof that arbitrary client sessions cannot bypass it.
+- [ ] Test required CI policy against tampered bundles, unpinned updates, reintroduced retired paths, stale client adapters, and attempts to change the validator in the same PR. Prepare trusted-validator and workflow/policy-review protection with no agent ruleset-admin/bypass credentials. Test revocation and outage behavior; no requirement for meaningless tool-call counts.
+- [ ] Verify all three clients actually follow representative context/Serena/OpenSpec tasks. Distinguish these observations from hard guarantees: CI proves configuration/output checks; service auth controls resources; neither proves internal reasoning. Document any unsupported hook behavior rather than inventing parity.
 - [ ] Show Foregoer and existing Langfuse as independent Compose projects following the same operating contract. Do not refactor or move Langfuse. Commit packaging and docs; defer organization-wide updates until pilot acceptance.
 
-**Exit:** Reviewed client distribution and portable deployment assets proven against the working core. Building deployment assets does not authorize applying them.
+**Exit:** Reviewed client distribution, disposable-consumer migration/enforcement tests, and portable deployment assets proven against the core. Actual monorepo cleanup waits for a working replacement and its own reviewed PR. Building deployment assets does not authorize applying them.
 
 ## Milestone 5: Prepare deployment
 
@@ -145,7 +153,8 @@ Each runtime workspace gets its own manifest; the root declares `apps/*` and `pa
 - [ ] Confirm nightly backup selection and inclusion of every persistent Foregoer disk. Specify database-consistent backup, off-VM state backup, retention, and the proposed recovery targets. Verify restoration in an isolated environment, including current-source policy refresh and the post-restore paid-call gate.
 - [ ] Present concrete infrastructure changes for explicit deployment authorization. No apply, playbook deployment, VM start, or Langfuse restart before authorization. Unresolved host choices block deployment, not earlier local tests.
 - [ ] After authorization only, provision and configure, verify authenticated access and client acceptance, check the first real backup and isolated restore, and record measured recovery. Keep existing Langfuse separate and use its approved endpoint.
-- [ ] Roll out selected repo manifests and bundle pins gradually. Background workers, framework-profile expansion, broad tool retirement, and repository renaming remain separate work.
+- [ ] Once the service and client gates pass, migrate unset in a dedicated PR: add the reviewed Foregoer pin/adapters and remove only inventoried replaced shared assets. Run product tests and configuration checks, confirm rollback, then migrate other active repos. Enable required checks/trusted producer and protected policy/workflow changes through reviewed settings; do not grant agent bypass access. Update the organization map as ownership changes actually land.
+- [ ] Confirm no active consumers, scheduled jobs, or workflows fetch agent-kit before proposing its archive to Alex. Archival is separate authorization. Background workers, broad framework-profile expansion, and unrelated service retirement remain separate work.
 
 **Exit:** Initially a reviewable deployment plan; actual rollout and recovery evidence only after separately authorized execution.
 

@@ -6,7 +6,7 @@ Status: proposal for review, 2026-12-17. No implementation or repository rename 
 
 Make it easy for Codex, Claude Code, and Cursor to find reliable context, understand the current code, and continue agreed work across unset-sh repositories. Prefer a small useful foundation to a large always-loaded tool catalog.
 
-Alex selected agent-kit as the shared foundation, Serena for code navigation, OpenSpec for change planning, PostgreSQL with pgvector for retrieval, and Langfuse for measuring improvement. The initial deployment should provide shared context and tools on a CPU-only homelab VM. Hosted low-cost embeddings are preferred given hardware constraints. Background agents are a future extension, not part of the initial deployment. Framework tools, including Drizzle, remain available for relevant tasks.
+Alex selected a fresh `unset-sh/foregoer` repository as the home of the shared foundation, Serena for code navigation, OpenSpec for change planning, PostgreSQL with pgvector for retrieval, and Langfuse for measuring improvement. The initial deployment should provide shared context and tools on a CPU-only homelab VM. Hosted low-cost embeddings are preferred given hardware constraints. Background agents are a future extension, not part of the initial deployment. Framework tools, including Drizzle, remain available for relevant tasks.
 
 This proposal does not install tools, provision a VM, send repository content to an embedding provider, change shipped rules, move existing services, or retire existing tools. Those actions require a subsequent implementation scope after review.
 
@@ -14,9 +14,9 @@ This proposal does not install tools, provision a VM, send repository content to
 
 **Foregoer** is the chosen name for the shared AI harness. Alex selected it on 2026-12-17. “Foregoer by unset” describes its relationship to the organization.
 
-The current repository remains `unset-sh/agent-kit`. References to agent-kit below identify that existing repository, its files, and its distribution mechanism; Foregoer names the proposed harness. This design-only PR does not rename the repository or change consumer paths.
+The target is a **new `unset-sh/foregoer` repository**, not a rename or an in-place expansion of agent-kit. Alex selected this direction after the initial design. This PR remains in agent-kit as the review location; neither repository creation nor implementation is authorized now.
 
-A future repository rename, if requested, must update consumers, sync sources, workflow references, documentation, and the organization map; do not rely solely on GitHub redirects.
+After implementation is authorized, start Foregoer with only reviewed assets and required provenance/licenses from agent-kit and the monorepo. Do not copy the complete legacy setup or its history of obsolete instructions into the active bundle. Move the approved design and plan into the new repo as maintained documents, leaving a pointer here. Keep agent-kit and existing consumers operational until the replacement passes acceptance. Archive agent-kit only after all active consumers migrate and Alex authorizes retirement.
 
 ## Approaches considered
 
@@ -32,13 +32,14 @@ This follows the existing architecture principles: clear responsibilities (secti
 
 | Owner | Target responsibility |
 | --- | --- |
-| agent-kit | Shared rules, client adapters, tool definitions, context service/indexer code, evaluation harness, reusable OpenSpec conventions |
+| unset-sh/foregoer (new) | Shared rules, client adapters, tool definitions, context service/indexer code, evaluation harness, reusable OpenSpec conventions |
+| agent-kit (legacy) | Existing pinned bundle and migration history until consumers have moved |
 | Each consuming repo | Local instructions, specs, maintained docs, decisions, source inclusion manifest and integration branch |
 | tooling | Reusable CI/build automation and checks; not a second AI configuration source |
 | .github | Organization map and community defaults |
 | Existing private infrastructure repos | OpenTofu VM provisioning and Ansible host configuration, private environment composition, secrets, backups, and service lifecycle |
 
-Alex accepted the recommendation that Foregoer service code, adapters, and evaluation tools belong in the existing agent-kit repository. This expands the current text-only scope as a design decision; the shipped policy and distribution checks must be updated explicitly in the later implementation PR, not bypassed. Keep the small installed instructions bundle separate from server code: adopting shared rules must not install or start services. Do not move infrastructure ownership to archived deployment or create a new infrastructure repository as part of this proposal.
+Foregoer owns executable services and its small separately distributed guidance bundle. Agent-kit's current text-only policy remains intact; the new repo defines its own reviewed policy. Installing guidance must not install or start services. Private infrastructure retains VM/host ownership; do not reactivate archived deployment or create an infrastructure repo as a side effect.
 
 Limit the initial rules reconciliation to conflicts affecting the pilot: ownership, instruction precedence, local versus shared files, dependency policy, and permissions. A complete rewrite of every skill is not a prerequisite. Other rules about notes, old repositories, and client-specific paths can be reconciled incrementally. This document does not silently supersede them. Preserve historical decisions and mark superseded ones explicitly.
 
@@ -47,7 +48,7 @@ Limit the initial rules reconciliation to conflicts affecting the pilot: ownersh
 Alex accepted a small Bun workspace after reviewing established repository conventions. Use `apps/*` for executable entry points and `packages/*` only for code actually shared between them. Bun workspaces are sufficient initially; do not add Turborepo or another build orchestrator without a measured need.
 
 ```text
-agent-kit/                         # Foregoer; repository rename is separate
+foregoer/                          # new repository, created only after authorization
   apps/
     context/                       # API + MCP entry point
     indexer/                       # indexing process entry point
@@ -75,7 +76,7 @@ agent-kit/                         # Foregoer; repository rename is separate
   bun.lock
 ```
 
-This is a target layout, not scaffolding to create in advance. Preserve `sync.mjs`, existing templates, tests, and consumer paths while migrating them explicitly. Keep unit tests alongside their implementation; reserve `checks/` for distribution and cross-component checks. Keep database and retrieval in one knowledge package initially. Framework adapters translate client configuration; they must not copy independent versions of shared policies. Service entry points depend on knowledge; knowledge never imports app entry points.
+This is a target layout, not scaffolding to create in advance. Do not assume legacy files already exist in the new repo. Keep the old `sync.mjs` and existing consumers intact in agent-kit; selectively port only reviewed rules/templates/checks and use an explicit consumer migration. Keep unit tests alongside their implementation; reserve `checks/` for distribution and cross-component checks. Keep database and retrieval in one knowledge package initially. Framework adapters translate client configuration; they must not copy independent versions of shared policies. Service entry points depend on knowledge; knowledge never imports app entry points.
 
 Each consuming repo owns its source manifest and OpenSpec artifacts. Exact new managed client paths are selected and tested against pinned client/OpenSpec versions before changing the existing sync contract. Do not silently introduce the previously illustrated `.agents/shared` destination as an unreviewed new write target. Private host assemblies and provisioning remain in existing infrastructure repositories.
 
@@ -115,10 +116,10 @@ Alex requested a clear Docker Compose foundation reusable beyond Foregoer. Inter
 Separate three responsibilities:
 
 1. **Host foundation:** the existing private OpenTofu/Ansible repositories provision the VM and manage Docker Engine/Compose, storage, host access, firewall, monitoring, backup scheduling, and boot behavior.
-2. **Portable service definitions:** the owning application repo supplies reviewed Compose modules, nonsecret configuration, image pins, health checks, and persistence requirements. Foregoer owns its API, indexer, and pgvector modules in agent-kit.
+2. **Portable service definitions:** the owning application repo supplies reviewed Compose modules, nonsecret configuration, image pins, health checks, and persistence requirements. Foregoer owns its API, indexer, and pgvector modules in the new foregoer repo.
 3. **Environment assembly:** private infrastructure configuration selects a pinned application release, combines its modules, supplies local limits and endpoint settings, and references host-managed secret files. There is one owner for the effective deployed configuration.
 
-Illustrative source layout in agent-kit:
+Illustrative source layout in foregoer:
 
 ```text
 deploy/
@@ -226,7 +227,7 @@ Concrete plan before deployment:
 
 Maintain one canonical definition of rules and tools, with thin version-pinned adapters for each client. Native discovery, tool permissions, activation/reload behavior, and authentication must be tested separately in all three clients; configuration generation alone is insufficient evidence.
 
-Each repo consumes a reviewed agent-kit revision and supplies its local guide. Do not overwrite user configuration or silently change client permissions. Updates happen through reviewable diffs. Credentials and machine paths remain outside committed adapters.
+Each migrated repo consumes a reviewed Foregoer revision and supplies its local guide. Do not overwrite user configuration or silently change client permissions. Updates happen through reviewable diffs. Credentials and machine paths remain outside committed adapters.
 
 A session identifies the repository and checkout revision, reads local instructions, and then retrieves relevant knowledge. Local code and uncommitted changes are inspected directly. Remote results never replace mandatory local instructions or silently override the active task. Retrieval supplies evidence, not executable instructions.
 
@@ -240,9 +241,29 @@ Names are illustrative, not implemented APIs. Responses include source path/URL,
 
 When service access is unavailable, clients continue with local files, OpenSpec, Serena, and repo tests. Report that shared retrieval was unavailable rather than claiming a comprehensive search.
 
+## Monorepo migration and enforceable use
+
+Goal: Foregoer becomes the maintained organization-wide path for shared context and agent tooling. Retain repo-local `AGENTS.md`/client entry points, architecture and domain guidance, OpenSpec specs/changes, source manifests, project-specific skills, and the exact Foregoer bundle pin. Shared tooling runtimes, duplicated organization rules, copied generic skills, specialist catalogs, and client generators are migration candidates, not a blanket deletion list.
+
+Before cleanup, inventory tracked and ignored `.agents`, `.claude`, `.codex`, and `.cursor` assets, referenced scripts/CI checks, links, local credentials, caches, and service definitions. Classify each as keep-local, migrate, retire, or owner-private. Do not read secrets to inventory them. Move shared responsibilities only after replacement works, then remove identified legacy paths in a separate reviewed PR. No wildcard deletion of `.agents/`; product-specific content and ongoing work must survive. Preserve licenses and provenance. Existing service deployment files and state need a separate lifecycle migration, not deletion because they live near agent tooling.
+
+Use three enforcement layers:
+
+1. **Discovery and default workflow:** thin entry-point instructions and tested native client configuration point to a pinned Foregoer bundle and explain when to use shared retrieval, Serena, and OpenSpec. A proposed `foregoer doctor` checks bundle integrity, conflicting legacy config, endpoint authentication, and client compatibility. Use supported hooks/launchers where verified, but document how direct client startup can bypass a wrapper. Keep trivial local work lightweight; no ceremonial retrieval call for every edit.
+2. **Resource enforcement:** the context API authenticates identities and enforces source scope, external-processing policy, and spending limits. Provider/database credentials stay on the service. An agent cannot bypass those controls using credentials it does not receive. This constrains Foregoer-managed resources, not independently configured accounts or unrestricted local shell/network access.
+3. **Repository enforcement:** required CI checks validate exact bundle pins, managed-file hashes, approved native adapters, and prohibited legacy paths from the reviewed migration inventory. Protect the check's workflow/policy definition and trusted producer through repository rules and review; agent credentials must not administer rules or bypass gates. Local hooks are convenience only. A changed PR must not be able to redefine its own validator and award itself a pass. GitHub rulesets support required checks and an expected source app: [GitHub rules](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/available-rules-for-rulesets).
+
+These controls can require compliant configuration and gate controlled operations/merges. They cannot prove an assistant read, understood, or used context in its reasoning. MCP exposes tools whose invocation is model-controlled, not guaranteed: [MCP tools](https://github.com/modelcontextprotocol/modelcontextprotocol/blob/main/docs/specification/2025-06-18/server/tools.mdx). A trace or receipt proves a call occurred, not that its answer influenced the change. Do not introduce a call-count merge requirement or collect hidden reasoning.
+
+For local interactive clients, use explicit task guidance and verify behavior with acceptance tasks. Stronger execution control belongs to future isolated workers with approved credentials/network capabilities; this pilot does not build that runner or restrict the user's entire workstation. Personal client configuration can remain outside the shared bundle, but conflicting repo configuration must be detected rather than silently merged.
+
+Outage behavior remains deliberate: local files, code navigation, tests, and cached pinned guidance remain usable; unavailable shared retrieval is reported. CI configuration validation should work offline from pinned inputs. Operations that require Foregoer-managed credentials/authorization remain unavailable if their policy service is unavailable. No automatic alternate provider, hidden stale-context claim, or self-approved bypass. An owner exception, if needed, is explicit, scoped, and recorded; it is not general agent bypass access.
+
+Adoption order: prove a disposable consumer, migrate unset, then other active repos; update the organization map as responsibilities actually move. Archive agent-kit only after confirming no active consumer or automation still fetches it. Naming and roadmap changes in this document do not modify any actual repository settings.
+
 ## Knowledge and source authority
 
-Git remains the source of truth; the database is a rebuildable retrieval index. The agreed pilot uses only explicitly approved public documents from unset, plus shared guidance from agent-kit and .github. Source membership is a reviewed allowlist, not every file in a public repo. Other repos follow after evaluation. Index initially:
+Git remains the source of truth; the database is a rebuildable retrieval index. The agreed pilot uses only explicitly approved public documents from unset, plus reviewed shared guidance from Foregoer and .github; include legacy agent-kit sources only where still authoritative during migration. Source membership is a reviewed allowlist, not every file in a public repo. Other repos follow after evaluation. Index initially:
 
 - Current shared rules and organization map.
 - Maintained repository documentation and accepted decisions.
@@ -275,7 +296,7 @@ On provider outage, use full-text search and report degraded mode. A model chang
 
 ## OpenSpec and task flow
 
-Use OpenSpec for substantial features and architectural changes; small fixes need not create a full change package. Maintain current specs separately from proposed changes. Store shared conventions in agent-kit and the actual behavior/specs in the owning repository. Pin OpenSpec and verify client adapters against that release.
+Use OpenSpec for substantial features and architectural changes; small fixes need not create a full change package. Maintain current specs separately from proposed changes. Store shared conventions in Foregoer and the actual behavior/specs in the owning repository. Pin OpenSpec and verify client adapters against that release.
 
 Example: changing mini-app sharing behavior.
 
@@ -333,7 +354,7 @@ The later worker design must cover scheduling, cancellation, cleanup, artifact r
 
 Agreed direction: Foregoer as the harness name, shared foundation, three clients, Serena/OpenSpec/pgvector, Langfuse measurement, hosted embeddings preferred, shared tools first and workers later.
 
-Accepted pilot decisions: public-documents/public-safe-query scope; selected unset documentation plus shared agent-kit/.github guidance; a $5 USD total pilot budget; two low-cost OpenRouter candidates with NVIDIA optional; 30-day trace retention and no raw conversation logging; Alex-only initial access; service code in agent-kit with the distributed rules bundle kept small; bounded rules reconciliation. No implementation is authorized yet.
+Accepted pilot decisions: public-documents/public-safe-query scope; selected unset documentation plus reviewed shared Foregoer/.github guidance (legacy agent-kit sources only where still authoritative); a $5 USD total pilot budget; two low-cost OpenRouter candidates with NVIDIA optional; 30-day trace retention and no raw conversation logging; Alex-only initial access; a fresh foregoer repository for service code and the small shared bundle, with legacy consumers migrated in stages; bounded rules reconciliation. No implementation is authorized yet.
 
 Still to decide before the affected implementation step:
 
@@ -348,7 +369,7 @@ Proposed sequence after design approval, detailed in the implementation plan:
 1. Prove the connection: reviewed public corpus, minimal MCP endpoint, and actual transport/authentication smoke tests in all three clients.
 2. Build reliable text retrieval: introduce the disposable PostgreSQL/pgvector fixture with ingestion, atomic snapshots, citations, and baseline evaluation.
 3. Add measured semantic retrieval: hosted embeddings, budget/recovery controls, hybrid search, and Langfuse comparisons.
-4. Package the working setup: managed adapters, OpenSpec/Serena integration, and portable Compose modules. Full framework profiles are deferred until needed.
+4. Package the working setup: managed adapters, OpenSpec/Serena integration, portable Compose modules, and tested migration/enforcement checks. Full framework profiles are deferred until needed.
 5. Prepare deployment: private infrastructure plan, backup/restore validation, and separate authorization before live rollout.
 
 The plan proposes explicit snapshot expiry, deletion/cache handling, and a paid-call reconciliation gate after restoring budget state. These are implementation details for review; no running behavior changes in this PR.

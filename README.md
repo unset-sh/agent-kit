@@ -7,7 +7,7 @@ whatever repository they are in, and gets it to them as a pinned copy that each 
 
 ## Foregoer design proposal
 
-Review the [Foregoer design](docs/superpowers/specs/2026-12-17-shared-ai-foundation-design.md) for Serena, OpenSpec, shared context retrieval, and evaluation across Codex, Claude Code, and Cursor. Foregoer is the chosen name for the proposed harness; the design also covers future worker boundaries. This is a proposal; the current setup and repository name have not changed.
+Review the [Foregoer design](docs/superpowers/specs/2026-12-17-shared-ai-foundation-design.md) for Serena, OpenSpec, shared context retrieval, and evaluation across Codex, Claude Code, and Cursor. Foregoer is planned as a fresh `unset-sh/foregoer` repository; this legacy repository currently hosts the design review. The proposal covers staged monorepo cleanup, adoption checks, and future worker boundaries. This is a proposal; the current setup and repository name have not changed.
 
 The [implementation plan](docs/superpowers/plans/2026-12-17-foregoer-implementation.md) breaks the proposal into reviewable tasks. It is documentation only and does not authorize implementation or deployment.
 
