@@ -5,6 +5,10 @@ Shared rules, skills and templates for AI assistants working on unset.sh.
 Every unset.sh repository is worked on by AI assistants. This repository holds what all of them need to know,
 whatever repository they are in, and gets it to them as a pinned copy that each repository's CI checks.
 
+## Proposed shared AI foundation
+
+Review the [shared AI foundation design](docs/superpowers/specs/2026-12-17-shared-ai-foundation-design.md) for Serena, OpenSpec, shared context retrieval, and evaluation across Codex, Claude Code, and Cursor. It includes naming options and future worker boundaries. This is a proposal; the current setup and repository name have not changed.
+
 ## What is in it
 
 | Folder | What it holds | In a repository it becomes |
