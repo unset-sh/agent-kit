@@ -42,6 +42,47 @@ Alex accepted the recommendation that Foregoer service code, adapters, and evalu
 
 Limit the initial rules reconciliation to conflicts affecting the pilot: ownership, instruction precedence, local versus shared files, dependency policy, and permissions. A complete rewrite of every skill is not a prerequisite. Other rules about notes, old repositories, and client-specific paths can be reconciled incrementally. This document does not silently supersede them. Preserve historical decisions and mark superseded ones explicitly.
 
+## Repository structure
+
+Alex accepted a small Bun workspace after reviewing established repository conventions. Use `apps/*` for executable entry points and `packages/*` only for code actually shared between them. Bun workspaces are sufficient initially; do not add Turborepo or another build orchestrator without a measured need.
+
+```text
+agent-kit/                         # Foregoer; repository rename is separate
+  apps/
+    context/                       # API + MCP entry point
+    indexer/                       # indexing process entry point
+  packages/
+    knowledge/
+      src/                         # ingestion, retrieval, providers, database
+      migrations/                  # one owner for the shared schema
+  rules/                           # short shared instructions
+  skills/                          # task-specific procedures
+  templates/
+    clients/                       # consumer adapters, not this repo's config
+    sources/                       # manifest schema and examples
+  tools/                           # catalog and task profiles
+  evaluations/                     # public fixtures and comparison runner
+  deploy/
+    services/                      # portable Compose modules
+    environments/example/          # safe example assembly
+    checks/                        # composition/lifecycle verification
+  checks/                          # bundle and cross-component checks
+  scripts/                         # export and maintenance commands
+  openspec/                        # Foregoer's own requirements and changes
+  docs/
+  AGENTS.md
+  package.json
+  bun.lock
+```
+
+This is a target layout, not scaffolding to create in advance. Preserve `sync.mjs`, existing templates, tests, and consumer paths while migrating them explicitly. Keep unit tests alongside their implementation; reserve `checks/` for distribution and cross-component checks. Keep database and retrieval in one knowledge package initially. Framework adapters translate client configuration; they must not copy independent versions of shared policies. Service entry points depend on knowledge; knowledge never imports app entry points.
+
+Each consuming repo owns its source manifest and OpenSpec artifacts. Exact new managed client paths are selected and tested against pinned client/OpenSpec versions before changing the existing sync contract. Do not silently introduce the previously illustrated `.agents/shared` destination as an unreviewed new write target. Private host assemblies and provisioning remain in existing infrastructure repositories.
+
+Research basis (reviewed 2026-12-17): [Bun workspaces](https://bun.sh/docs/pm/workspaces) supplies workspace support; [Turborepo's structure guidance](https://turborepo.dev/docs/crafting-your-repository/structuring-a-repository) uses apps/packages conventions. [Serena](https://github.com/oraios/serena) demonstrates a compact source/test/resources layout, [OpenSpec](https://github.com/Fission-AI/OpenSpec) separates implementation, schemas, and its own specifications, and [Langfuse](https://github.com/langfuse/langfuse) separates executable web/worker applications from shared packages. These are precedents, not dependencies or templates copied wholesale.
+
+Implementation is organized in the [Foregoer implementation plan](../plans/2026-12-17-foregoer-implementation.md). The plan is for review only and grants no execution or deployment authorization.
+
 ## Target runtime
 
 ```mermaid
