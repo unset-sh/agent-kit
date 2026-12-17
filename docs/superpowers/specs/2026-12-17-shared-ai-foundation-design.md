@@ -586,19 +586,29 @@ Evaluate Basic Memory's existing PostgreSQL/pgvector, metadata and hybrid capabi
 
 Add future acceptance cases to the existing retrieval evaluation: a paraphrased question finds the relevant guide; an exact configuration key finds reference; old/new release instructions stay distinct; an unreleased guide is not presented as available; a renamed/deleted page cannot produce a stale current citation; a failed refresh never labels mixed revisions as one snapshot. No tests or ingestion are executed by this design update.
 
-### Existing documentation tools to evaluate
+### Documentation tooling and publisher independence
 
-Capability review on December 17, 2026, using official documentation; no tool selected, installed or benchmarked. Preserve a consumer's suitable existing stack. Publication tooling remains repository-owned and independent of Undercar's shared retrieval.
+Capability review on December 17, 2026, using official documentation. Vale and Lychee are the planned prose and link checks; no tools have been installed or benchmarked. Preserve a consumer's suitable existing stack. Publication tooling remains repository-owned and independent of Undercar's shared retrieval. Undercar selects no default publisher. Markdown is the portable baseline, but MDX, directives, front matter and heading anchors differ between publishers; preserve source files and evaluate extraction/rendering for the formats actually used.
 
 | Need | Existing option and fit |
 | --- | --- |
-| General documentation site | [Astro Starlight](https://starlight.astro.build/) supplies Markdown/MDX, navigation and documentation UI, with [Pagefind site search](https://starlight.astro.build/guides/site-search/). First candidate for a small new site; check content extraction and any versioning requirements before selection. |
+| General documentation site | [Astro Starlight](https://starlight.astro.build/) supplies Markdown/MDX, navigation and documentation UI, with [Pagefind site search](https://starlight.astro.build/guides/site-search/). A repository-owned option, with no preference in shared guidance; check content extraction and any versioning requirements before selection. |
 | Multiple maintained documentation releases | [Docusaurus](https://docusaurus.io/docs) provides a React/MDX site with [document versioning](https://docusaurus.io/docs/versioning). Compare when release-specific navigation is essential; do not introduce it merely to obtain search. |
 | Existing Python/documentation ecosystems | [MkDocs](https://www.mkdocs.org/) offers Markdown/YAML site generation; [Sphinx](https://www.sphinx-doc.org/en/master/) offers structured cross-references, multiple output formats and API documentation. Prefer these when already appropriate to the project. |
 | Prose and link checks | [Vale](https://vale.sh/) checks configured writing conventions; [Lychee](https://github.com/lycheeverse/lychee) checks links. Start with a small useful ruleset; neither establishes factual accuracy. Review external-link checking scope before sending private URLs. |
 | Generated developer reference | [TypeDoc](https://typedoc.org/) produces TypeScript reference; [Scalar](https://github.com/scalar/scalar) renders OpenAPI reference. Use only for relevant public contracts; generated reference does not replace guides or explanations. |
 
 Recommendation: reuse one appropriate publisher, existing example tests and selective checks; keep Basic Memory evaluation focused on agent retrieval. A site's own search index is a disposable presentation feature, not another canonical content source or necessarily semantic search. No required hosted search subscription, automatic publishing or revival of the retired docs site. Verify exact releases, licences, renderer/diagram support and source extraction when a concrete repository needs adoption.
+
+#### Proportionate Vale and Lychee checks
+
+Undercar provides a small shared baseline and usage guidance; the consuming repository owns vocabulary, paths, justified exceptions and publisher-specific checks. Run these as ordinary local/CI tools, without a new MCP server, model or background service. Pin reviewed versions when implementation is authorized; no required paid subscription.
+
+- **Vale:** start with a modest terminology/spelling baseline and advisory clarity rules. Keep project vocabulary local, skip code/generated output as appropriate, and avoid broad imported rulesets or unrelated prose rewrites. Promote only demonstrated low-noise rules to blocking errors. Vale checks configured style, not factual accuracy, Diátaxis placement or reader comprehension. See [Vale's introduction](https://docs.vale.sh/).
+- **Lychee:** check affected local destinations and supported anchors during changes, including inbound links when pages move or disappear. Check external links periodically or nonblocking, with bounded concurrency, caching and deliberate exceptions for authentication or transient failures; do not blanket-ignore failures. Scope requests to approved destinations. Match anchor checks to the actual renderer, using the existing site build when source checks cannot represent generated routes. See [CLI options](https://lychee.cli.rs/guides/cli/), [rate limits](https://lychee.cli.rs/troubleshooting/rate-limits/) and [caching](https://lychee.cli.rs/recipes/caching/).
+- **Keep semantic review:** a clean lint result or reachable URL does not prove instructions work, match the supported version or substantiate a claim. Retain the documentation workflow's source/example checks and report material gaps. Fix generator inputs rather than generated reference output.
+
+Future acceptance cases: an accepted project term produces no warning; a prose-only correction does not trigger unrelated rewrites; a moved page reveals broken inbound links; an external rate limit is reported without blocking an unrelated change; publisher-specific syntax remains intact and receives the repository's rendering check. These are planned cases, not executed validations.
 
 ## Embeddings and retrieval
 
