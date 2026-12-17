@@ -130,16 +130,13 @@ Use this optional flow when reviewing unnecessary complexity, not for every edit
 1. Understand why it exists and what behavior must remain true, using Ponytail's affected-scope guidance.
 2. Check existing stack capabilities against official documentation or source for the installed version. Distinguish documented support from runtime verification.
 3. Separate reusable mechanics from intentional application policy. Recommend **keep, simplify, replace or remove**, stating evidence and behavior differences. Keeping a small necessary helper is a successful outcome.
-4. Consolidate the batch into the single decision record: settled choices, pending questions, unverified assumptions and remaining scope. Ask about consequential choices outside existing authorization, not every helper.
+4. Consolidate the batch summary and links to authoritative finding records: settled choices, pending questions, unverified assumptions and remaining scope. Ask about consequential choices outside existing authorization, not every helper.
 
 Ponytail owns subsequent implementation and review. Investigation does not duplicate its reuse ladder, coding checklist or review procedure. Review-only authorization remains review-only; accepted recommendations do not authorize implementation. Do not impose deletion targets, a whole-codebase audit or a new abstraction merely to simplify a few helpers.
 
 ### Single decision record and continuity
 
-Use one authoritative record for the task, following the repository's existing document or OpenSpec conventions. Extend an existing artifact where suitable; no mandatory filename, location, database or second planning system. The implementation plan and handoff link to it rather than repeating its entries. A compact table is sufficient:
-
-| Item/ID | Current purpose | Recommendation | Behavior difference | Evidence/version | Decision status | Implementation state/revision | Verification needed/result |
-| --- | --- | --- | --- | --- | --- | --- | --- |
+Use one authoritative Markdown record per meaningful, independently actionable finding. A finding can cover several helpers; a helper can have several unrelated findings. Keep minor observations in the batch summary unless they need an independent decision or verification lifecycle. Each batch holds the shared question/scope and links to its findings, not duplicated finding contents or one overall decision status. Plans and handoffs reference the batch and relevant findings. Reuse existing ADR/OpenSpec authority rather than copying a settled decision into another competing record. Paths remain repository-owned; no record-management service is introduced.
 
 Keep **proposed, accepted, implemented and verified** distinct; retain deferred or rejected outcomes and their reasons. Acceptance records the choice, implementation records the relevant revision, and verification records the actual check/result and tested revision. A documentation/source review is not runtime verification. Preserve changed decisions through the repository's history or supersession convention rather than silently presenting old choices as current.
 
@@ -147,21 +144,26 @@ Resume/handoff preserves only the goal and authorized scope, checkout/revision a
 
 ### Lightweight records and retrieval
 
-Use Markdown with a small YAML header per review batch, followed by a brief purpose and the decision table. A batch is a section or linked record within the task's authoritative artifacts, not a duplicate decision log. Each helper gets a path plus symbol reference and, when individually cited, a stable finding ID/anchor. Do not require one file or YAML block per function; line numbers are supplementary because they move.
+Use Markdown with a small YAML header per meaningful finding. Its body explains the recommendation, behavior differences, evidence and required checks. A lightweight batch summary has its own stable ID and scope, and groups findings through their `batch` references; links in its prose aid navigation but are not a second membership authority. Finding scope uses path/symbol references; line numbers are supplementary because they move. No mandatory per-function record or fixed directory layout.
 
 Illustrative metadata, not an implemented schema:
 
 ```yaml
 ---
-id: response-handling-review
-kind: review
+id: replace-header-conversion
+kind: finding
+batch: response-handling-review
+decision: accepted
+implementation: pending
+verification: pending
 reviewed_at: "<date>"
 code_revision: "<full commit>"
 scope:
-  - src/network/response.ts
+  - path: src/network/response.ts
+    symbol: headersOf
 versions:                         # only dependencies material to findings
   runtime: "<exact installed version>"
-sources:                          # common evidence; item-specific links stay below
+sources:                          # evidence for this finding
   - url: "<official documentation or source URL>"
     revision: "<release or commit, when available>"
     accessed_at: "<date>"
@@ -170,36 +172,36 @@ sources:                          # common evidence; item-specific links stay be
 
 Keep ID, kind, reviewed code revision and scope compact; include applicable versions and source provenance when claims depend on them. For dirty working trees, record that fact and identify the relevant diff/artifact; a commit alone does not describe uncommitted evidence. For unversioned documentation, record the URL/access date and mark compatibility unverified where needed; do not invent a pin. The reviewed code revision, dependency version and evidence-source revision are different facts. Exact tested revisions/results belong with verification evidence. Avoid copying entire lockfiles, source passages or sensitive data into headers.
 
-Per-item decision, implementation and verification states remain separate in the body; a mixed batch must not acquire one misleading accepted/verified status. Milestone 2 ingestion preserves each finding ID, decision state, implementation state and verification evidence with inherited batch provenance. Use the explicit table fields, not inferred prose acceptance; absent or ambiguous values remain unknown. Keep each finding with its qualifications when chunking, even if that means returning fewer findings within the output budget. Distinguish intended behavior, observed implementation and verification evidence in retrieval results: acceptance does not prove implementation or testing. Surface conflicts with current specs/code rather than resolving them through ranking. Optional supersedes/related links connect records without duplicating decisions. Dates and YAML labels alone never prove freshness or authority.
+Decision, implementation and verification states belong to each finding, never inherited from its batch. Milestone 2 preserves explicit header states, evidence and provenance through indexing; absent/ambiguous values stay unknown rather than being inferred from prose. Record relevant code/dependency revisions and evidence on the finding itself; reference shared sources without silently inheriting changing batch defaults. Keep each finding with its qualifications when chunking, returning fewer findings if necessary. Acceptance does not prove implementation or testing; surface conflicts with current specs/code rather than resolving them through ranking. Status changes update the existing finding with Git history. A materially changed conclusion can become a new finding that explicitly supersedes the old one. Dates and YAML labels alone never prove freshness or authority.
 
-Other useful records can use the same lightweight pattern only when needed: **investigation** (question, evidence, conclusion or unresolved hypothesis), **decision** (choice, rationale and consequences; reuse existing ADR/OpenSpec records), **evaluation** (configuration/revisions, method, results and limitations), and **handoff** (current state and next authorized action, linking existing evidence). Implement only the review-batch format initially. These other names are useful categories, not five schemas or a requirement to generate every record type for every task; existing ADR/OpenSpec formats remain unchanged. Existing artifacts remain authoritative; no new record-management service.
+Other useful records can use the same lightweight pattern only when needed: **investigation** (question, evidence, conclusion or unresolved hypothesis), **decision** (choice, rationale and consequences; reuse existing ADR/OpenSpec records), **evaluation** (configuration/revisions, method, results and limitations), and **handoff** (current state and next authorized action, linking existing evidence). Implement only meaningful finding records and lightweight batch grouping initially. These other names are useful categories, not five schemas or a requirement to generate every record type for every task; existing ADR/OpenSpec formats remain unchanged. Existing artifacts remain authoritative; no new record-management service.
 
-Markdown remains the source of truth. Begin with exact/text search and metadata filtering. Optional later embeddings may index meaningful finding sections with inherited batch provenance and stable references, only if evaluation shows benefit; never embed every helper by default or treat vectors as decisions. Derived entries must refresh/remove with their source and follow the existing eligibility, expiry, supersession and deletion rules. Record the reviewed revision and flag relevant checkout/version mismatches for agent revalidation. Do not build a dependency graph or claim automatic semantic freshness detection; the agent inspects the relevant current code before acting. Unrelated repository changes alone need not invalidate every finding. Retrieval returns the record/anchor, reviewed revision, decision and verification state, and freshness limitations.
+Markdown remains the source of truth. Begin with exact/text search and metadata filtering. Optional later embeddings may index meaningful finding records with their provenance and stable references, only if evaluation shows benefit; never embed every helper by default or treat vectors as decisions. Derived entries must refresh/remove with their source and follow the existing eligibility, expiry, supersession and deletion rules. Record the reviewed revision and flag relevant checkout/version mismatches for agent revalidation. Do not build a dependency graph or claim automatic semantic freshness detection; the agent inspects the relevant current code before acting. Unrelated repository changes alone need not invalidate every finding. Retrieval returns the record/anchor, reviewed revision, decision and verification state, and freshness limitations.
 
 Only explicitly allowlisted public-safe records enter the pilot corpus. A header is not authorization to publish, index or send data to an embedding provider. Private code findings and handoffs remain outside the public-doc pilot; later private ingestion requires a separate policy decision. Record retrieval does not expand the current embedding budget or authorize background calls.
 
 ### Explicit record links
 
-Give each record a stable ID unique within its repository; moving a file does not change its ID. Finding anchors are unique within the record. Optional YAML `related` and `supersedes` lists reference these IDs. Bare IDs resolve in the same repository; cross-repository references explicitly include the canonical repository identity. A reference identifies a record, while a returned citation identifies its actual indexed revision and anchor.
+Give each record a stable ID unique within its repository; moving a file does not change its ID. Section anchors are unique within a record. A finding’s `batch` identifies its grouping record; optional YAML `related` and `supersedes` lists reference stable IDs. Bare IDs resolve in the same repository; cross-repository references explicitly include the canonical repository identity. A reference identifies a record, while a returned citation identifies its actual indexed revision and anchor.
 
 ```yaml
 related:
   - upload-timeout-investigation
 supersedes:
-  - previous-response-review
+  - previous-header-conversion-finding
 ```
 
-`related` expresses an association, not dependency, approval or evidence of implementation. `supersedes` points from the replacement to the older record; only reviewed source authority can make that replacement current. A proposed record cannot silently retire accepted guidance. Similarity scores never create either relationship or establish acceptance, implementation or verification.
+`related` expresses an association, not dependency, approval or evidence of implementation. `supersedes` points from a replacement finding to the older finding, never the whole batch; only reviewed source authority can make that replacement current. A proposed record cannot silently retire accepted guidance. Replacing one finding leaves its siblings unchanged. Ordinary implementation/test-status updates do not create a superseding record. Similarity scores never create relationships or establish acceptance, implementation or verification.
 
 Extract the explicit links into PostgreSQL alongside record metadata, derived from Git and rebuilt with the index. No graph database or graph service is needed. Validate duplicate IDs, missing/ambiguous targets and supersession cycles; do not guess a target or apply invalid supersession. Report diagnostics to authorized maintainers. Publish content and resolved links consistently with source snapshots; recheck eligibility at retrieval time.
 
 Text search can optionally expand a matched record by **at most one hop along its declared links**, with no recursive traversal. Linked context shares the existing passage/token budget, is deduplicated, and includes its relationship, source citation and decision/implementation/verification states. Apply repository scope, access, eligibility, document-state and external-processing rules to each target before including it; a link cannot expand authorized query scope. Historical/superseded or proposed targets require the existing explicit status selection. Do not expose inaccessible target identifiers, titles, snippets or existence diagnostics in retrieval responses. Deleted, expired or unresolved targets yield no linked passage, never stale cached content. Explicit links to unavailable artifacts remain useful locally but do not imply shared-index availability.
 
-This is optional context enrichment for exact/text retrieval in Milestone 2; embeddings may later discover related concepts but do not own these links. Keep the initial record format unchanged beyond the optional lists.
+This is optional context enrichment for exact/text retrieval in Milestone 2; embeddings may later discover related concepts but do not own these links. A matched finding may include a brief batch summary through its one-hop `batch` link, but must not automatically expand that summary into sibling findings. Finding-to-batch grouping and related/supersedes links share the same budget and target checks.
 
 ### Mixed-status acceptance scenario
 
-In Milestone 2, use an approved public-safe review batch containing an accepted-but-unimplemented change, a rejected proposal and an unverified finding. Exact/text retrieval must preserve each item's ID, evidence, qualifications and separate states. A fresh session combines those results with an explicitly supplied handoff and live checkout: it does not describe the accepted change as current behavior, revive the rejected proposal without new evidence, or report the unverified finding as tested. A changed checkout triggers inspection of affected evidence, not automatic rewriting of decisions. Review-only scope still produces no code changes.
+In Milestone 2, use an approved public-safe batch linking three independent finding records: an accepted-but-unimplemented change, a rejected proposal and an unverified finding. Exact/text retrieval must preserve each item's ID, evidence, qualifications and separate states. A fresh session combines those results with an explicitly supplied handoff and live checkout: it does not describe the accepted change as current behavior, revive the rejected proposal without new evidence, or report the unverified finding as tested. A changed checkout triggers inspection of affected evidence, not automatic rewriting of decisions. Also replace one finding through reviewed supersession and verify the other two remain unchanged; returning a batch summary must not recursively pull siblings. Review-only scope still produces no code changes.
 
 Evaluate Ponytail alone against Ponytail plus the thin extensions with local records/text retrieval and matched tools/model/client settings before embeddings or live Langfuse. Local reports suffice for this comparison; existing execution-budget authorization still applies. Milestone 3 only adds semantic-discovery comparisons to these established record checks. No new skill or service is needed.
 
