@@ -1,4 +1,4 @@
-# Foregoer: the shared AI harness for unset-sh
+# Undercar: the shared AI harness for unset-sh
 
 Status: proposal for review, 2026-12-17. No implementation or repository rename is authorized by this document. Current agent-kit baseline: `8badf12` after the documentation-pipeline cleanup. Everything described as a target below is proposed, not deployed or enforced.
 
@@ -6,17 +6,17 @@ Status: proposal for review, 2026-12-17. No implementation or repository rename 
 
 Make it easy for Codex, Claude Code, and Cursor to find reliable context, understand the current code, and continue agreed work across unset-sh repositories. Prefer a small useful foundation to a large always-loaded tool catalog.
 
-Alex selected a fresh `unset-sh/foregoer` repository as the home of the shared foundation, Serena for code navigation, OpenSpec for change planning, PostgreSQL with pgvector for retrieval, and Langfuse for measuring improvement. The initial deployment should provide shared context and tools on a CPU-only homelab VM. Hosted low-cost embeddings are preferred given hardware constraints. Background agents are a future extension, not part of the initial deployment. Framework tools, including Drizzle, remain available for relevant tasks.
+Alex selected a fresh `unset-sh/undercar` repository as the home of the shared foundation, Serena for code navigation, OpenSpec for change planning, PostgreSQL with pgvector for retrieval, and Langfuse for measuring improvement. The initial deployment should provide shared context and tools on a CPU-only homelab VM. Hosted low-cost embeddings are preferred given hardware constraints. Background agents are a future extension, not part of the initial deployment. Framework tools, including Drizzle, remain available for relevant tasks.
 
 This proposal does not install tools, provision a VM, send repository content to an embedding provider, change shipped rules, move existing services, or retire existing tools. Those actions require a subsequent implementation scope after review.
 
 ## Name and repository identity
 
-**Foregoer** is the chosen name for the shared AI harness. Alex selected it on 2026-12-17. “Foregoer by unset” describes its relationship to the organization.
+**Undercar** is the chosen name for the shared AI harness. Alex selected it on 2026-12-17. “Undercar by unset” describes its relationship to the organization.
 
-The target is a **new `unset-sh/foregoer` repository**, not a rename or an in-place expansion of agent-kit. Alex selected this direction after the initial design. This PR remains in agent-kit as the review location; neither repository creation nor implementation is authorized now.
+The target is a **new `unset-sh/undercar` repository**, not a rename or an in-place expansion of agent-kit. Alex selected this direction after the initial design. This PR remains in agent-kit as the review location; neither repository creation nor implementation is authorized now.
 
-After implementation is authorized, start Foregoer with only reviewed assets and required provenance/licenses from agent-kit and the monorepo. Do not copy the complete legacy setup or its history of obsolete instructions into the active bundle. Move the approved design and plan into the new repo as maintained documents, leaving a pointer here. Rewrite repository-relative references during that move, retaining immutable links to legacy evidence and copying only explicitly selected licensed guidance. Record the originating review commit; do not leave links that accidentally resolve against an unrelated path in the fresh repo. Keep agent-kit and existing consumers operational until the replacement passes acceptance. Archive agent-kit only after all active consumers migrate and Alex authorizes retirement.
+After implementation is authorized, start Undercar with only reviewed assets and required provenance/licenses from agent-kit and the monorepo. Do not copy the complete legacy setup or its history of obsolete instructions into the active bundle. Move the approved design and plan into the new repo as maintained documents, leaving a pointer here. Rewrite repository-relative references during that move, retaining immutable links to legacy evidence and copying only explicitly selected licensed guidance. Record the originating review commit; do not leave links that accidentally resolve against an unrelated path in the fresh repo. Keep agent-kit and existing consumers operational until the replacement passes acceptance. Archive agent-kit only after all active consumers migrate and Alex authorizes retirement.
 
 ## Approaches considered
 
@@ -32,14 +32,14 @@ This follows the existing architecture principles: clear responsibilities (secti
 
 | Owner | Target responsibility |
 | --- | --- |
-| unset-sh/foregoer (new) | Shared rules, client adapters, tool definitions, context service/indexer code, evaluation harness, reusable OpenSpec conventions |
+| unset-sh/undercar (new) | Shared rules, client adapters, tool definitions, context service/indexer code, evaluation harness, reusable OpenSpec conventions |
 | agent-kit (legacy) | Existing pinned bundle and migration history until consumers have moved |
 | Each consuming repo | Local instructions, specs, maintained docs, decisions, source inclusion manifest and integration branch |
 | tooling | Reusable CI/build automation and checks; not a second AI configuration source |
 | .github | Organization map and community defaults |
 | Existing private infrastructure repos | OpenTofu VM provisioning and Ansible host configuration, private environment composition, secrets, backups, and service lifecycle |
 
-Foregoer owns executable services and its small separately distributed guidance bundle. Agent-kit's current text-only policy remains intact; the new repo defines its own reviewed policy. Installing guidance must not install or start services. Private infrastructure retains VM/host ownership; do not reactivate archived deployment or create an infrastructure repo as a side effect.
+Undercar owns executable services and its small separately distributed guidance bundle. Agent-kit's current text-only policy remains intact; the new repo defines its own reviewed policy. Installing guidance must not install or start services. Private infrastructure retains VM/host ownership; do not reactivate archived deployment or create an infrastructure repo as a side effect.
 
 Limit the initial rules reconciliation to conflicts affecting the pilot: ownership, instruction precedence, local versus shared files, dependency policy, and permissions. A complete rewrite of every skill is not a prerequisite. Other rules about notes, old repositories, and client-specific paths can be reconciled incrementally. This document does not silently supersede them. Preserve historical decisions and mark superseded ones explicitly.
 
@@ -48,7 +48,7 @@ Limit the initial rules reconciliation to conflicts affecting the pilot: ownersh
 Alex accepted a small Bun workspace after reviewing established repository conventions. Use `apps/*` for executable entry points and `packages/*` only for code actually shared between them. Bun workspaces are sufficient initially; do not add Turborepo or another build orchestrator without a measured need.
 
 ```text
-foregoer/                          # new repository, created only after authorization
+undercar/                          # new repository, created only after authorization
   apps/
     context/                       # API + MCP entry point
     indexer/                       # indexing process entry point
@@ -69,7 +69,7 @@ foregoer/                          # new repository, created only after authoriz
     checks/                        # composition/lifecycle verification
   checks/                          # bundle and cross-component checks
   scripts/                         # export and maintenance commands
-  openspec/                        # Foregoer's own requirements and changes
+  openspec/                        # Undercar's own requirements and changes
   docs/
   AGENTS.md
   package.json
@@ -82,7 +82,7 @@ Each consuming repo owns its source manifest and OpenSpec artifacts. Exact new m
 
 Research basis (reviewed 2026-12-17): [Bun workspaces](https://bun.sh/docs/pm/workspaces) supplies workspace support; [Turborepo's structure guidance](https://turborepo.dev/docs/crafting-your-repository/structuring-a-repository) uses apps/packages conventions. [Serena](https://github.com/oraios/serena) demonstrates a compact source/test/resources layout, [OpenSpec](https://github.com/Fission-AI/OpenSpec) separates implementation, schemas, and its own specifications, and [Langfuse](https://github.com/langfuse/langfuse) separates executable web/worker applications from shared packages. These are precedents, not dependencies or templates copied wholesale.
 
-Implementation is organized in the [Foregoer implementation plan](../plans/2026-12-17-foregoer-implementation.md). The plan is for review only and grants no execution or deployment authorization.
+Implementation is organized in the [Undercar implementation plan](../plans/2026-12-17-undercar-implementation.md). The plan is for review only and grants no execution or deployment authorization.
 
 ## Target runtime
 
@@ -111,22 +111,22 @@ Suggested capacity, not measured requirements: 4 vCPU, 8 GB RAM, and 60–100 GB
 
 ## Portable Compose foundation
 
-Alex requested a clear Docker Compose foundation reusable beyond Foregoer. Interpret this as a common deployment structure and operating contract for containerized services, with explicit service-specific requirements. It is not a promise that arbitrary software can run unchanged, nor a new generic orchestration platform. Only this Markdown layout is proposed; no Compose files or provisioning configuration are created by this PR.
+Alex requested a clear Docker Compose foundation reusable beyond Undercar. Interpret this as a common deployment structure and operating contract for containerized services, with explicit service-specific requirements. It is not a promise that arbitrary software can run unchanged, nor a new generic orchestration platform. Only this Markdown layout is proposed; no Compose files or provisioning configuration are created by this PR.
 
 Separate three responsibilities:
 
 1. **Host foundation:** the existing private OpenTofu/Ansible repositories provision the VM and manage Docker Engine/Compose, storage, host access, firewall, monitoring, backup scheduling, and boot behavior.
-2. **Portable service definitions:** the owning application repo supplies reviewed Compose modules, nonsecret configuration, image pins, health checks, and persistence requirements. Foregoer owns its API, indexer, and pgvector modules in the new foregoer repo.
+2. **Portable service definitions:** the owning application repo supplies reviewed Compose modules, nonsecret configuration, image pins, health checks, and persistence requirements. Undercar owns its API, indexer, and pgvector modules in the new undercar repo.
 3. **Environment assembly:** private infrastructure configuration selects a pinned application release, combines its modules, supplies local limits and endpoint settings, and references host-managed secret files. There is one owner for the effective deployed configuration.
 
-Illustrative source layout in foregoer:
+Illustrative source layout in undercar:
 
 ```text
 deploy/
   README.md                       # operating contract and compatibility requirements
   services/
     context/compose.yaml          # API and indexer, same release
-    postgres/compose.yaml         # Foregoer database with pgvector
+    postgres/compose.yaml         # Undercar database with pgvector
   environments/
     example/compose.yaml          # portable documented assembly; no lab addresses
     example/settings.env.example  # names and safe examples, never credentials
@@ -136,12 +136,12 @@ deploy/
 Illustrative host layout, to be managed by Ansible:
 
 ```text
-/opt/foregoer/releases/<revision>/ # immutable deployment assets
-/opt/foregoer/current             # selected release reference
-/etc/foregoer/                    # private environment assembly and settings
-/etc/foregoer/secrets/            # restricted files; outside Git
-/var/lib/foregoer/                # designated persistent-data mount/volume location
-/var/cache/foregoer/              # disposable fetched sources and indexing cache
+/opt/undercar/releases/<revision>/ # immutable deployment assets
+/opt/undercar/current             # selected release reference
+/etc/undercar/                    # private environment assembly and settings
+/etc/undercar/secrets/            # restricted files; outside Git
+/var/lib/undercar/                # designated persistent-data mount/volume location
+/var/cache/undercar/              # disposable fetched sources and indexing cache
 ```
 
 These paths are proposed conventions. Use an explicit Compose project name and persistent storage identities that do not change with the release directory. A release switch must never create a fresh unnamed database accidentally. PostgreSQL data placement and volume permissions must match the chosen image; do not force a generic UID or mount path onto every service.
@@ -158,7 +158,7 @@ The common operating contract covers:
 - A rollback recipe covering both images and schema compatibility. Rolling back an image does not undo a database migration. No routine deployment uses volume deletion as a reset.
 - A restart/boot test and restore test before an unattended rollout. Optional maintenance profiles may expose backup or evaluation commands; future arbitrary agent jobs are not a privileged Compose profile on this VM.
 
-Treat Foregoer and existing Langfuse as separate Compose projects and lifecycles. Share documented endpoints, not database volumes, private networks, or all credentials. Reuse the foundation conventions for other services later, after a second real use validates the shared pattern. Do not refactor existing product deployments or the whole homelab in this pilot.
+Treat Undercar and existing Langfuse as separate Compose projects and lifecycles. Share documented endpoints, not database volumes, private networks, or all credentials. Reuse the foundation conventions for other services later, after a second real use validates the shared pattern. Do not refactor existing product deployments or the whole homelab in this pilot.
 
 ## Homelab inspection and placement proposal
 
@@ -172,9 +172,9 @@ Read-only inspection on 2026-12-17 used Proxmox cluster node/guest inventory and
 
 These are instantaneous reported values, not reserved capacity, sustained-load measurements, or a storage performance test. All three nodes reported 24 logical CPUs. core-01 was offline; core-02 has substantially less memory. Langfuse and the three LLM guests were stopped. The old Langfuse health record therefore cannot establish current service health. Do not repurpose those guests or infer their data is disposable.
 
-Recommendation, not selected placement: a new CPU-only Foregoer VM on pve-03, initially 4 vCPU, 8 GiB RAM, and an expandable 80 GiB disk on local-lvm. Recheck capacity against configured reservations and planned guest restarts, storage health, backup capacity, and maintenance requirements before choosing a VM ID, network, OS template, or allocating resources. Retain pve-01 as an alternative. Local storage does not imply live migration or HA.
+Recommendation, not selected placement: a new CPU-only Undercar VM on pve-03, initially 4 vCPU, 8 GiB RAM, and an expandable 80 GiB disk on local-lvm. Recheck capacity against configured reservations and planned guest restarts, storage health, backup capacity, and maintenance requirements before choosing a VM ID, network, OS template, or allocating resources. Retain pve-01 as an alternative. Local storage does not imply live migration or HA.
 
-Existing local infrastructure documentation identifies OpenTofu as the VM provisioning owner and Ansible as the configuration/deployment owner. The separate Docker repo is documented as a readable deployment mirror, not the authoritative deployment mechanism. Use this division: Ansible consumes a pinned Foregoer release and owns the private assembly; avoid manually maintained duplicate service definitions in multiple repos.
+Existing local infrastructure documentation identifies OpenTofu as the VM provisioning owner and Ansible as the configuration/deployment owner. The separate Docker repo is documented as a readable deployment mirror, not the authoritative deployment mechanism. Use this division: Ansible consumes a pinned Undercar release and owns the private assembly; avoid manually maintained duplicate service definitions in multiple repos.
 
 The inspected infrastructure README also records local unbacked-up OpenTofu state and ignored provider lockfiles. Confirm whether these records remain current and define state backup plus committed provider locks for the new stack before any apply; do not perform a broad infrastructure cleanup as part of the design. Follow-up read-only checks confirmed an enabled all-guest nightly PBS job at 02:00 host time with retention of 7 daily, 4 weekly, and 3 monthly snapshots. Restore capability remains untested.
 
@@ -184,11 +184,11 @@ The exact authentication/ingress choice, current authoritative infrastructure ch
 
 Read-only follow-up at approximately 00:39 America/Toronto on 2026-12-17:
 
-- pve-03 has 62 GiB of configured guest memory including stopped llm-03; Foregoer would bring this to 70 GiB against approximately 125.5 GiB physical RAM. These are configured maxima, not dedicated host reservations.
-- Configured guest CPUs total 26 including the stopped guest, rising to 30 with Foregoer, against 24 logical host CPUs. This is CPU overcommit, not dedicated capacity; keep indexing concurrency at one and assess contention under representative load.
+- pve-03 has 62 GiB of configured guest memory including stopped llm-03; Undercar would bring this to 70 GiB against approximately 125.5 GiB physical RAM. These are configured maxima, not dedicated host reservations.
+- Configured guest CPUs total 26 including the stopped guest, rising to 30 with Undercar, against 24 logical host CPUs. This is CPU overcommit, not dedicated capacity; keep indexing concurrency at one and assess contention under representative load.
 - The local thin pool is about 848.7 GiB, with approximately 644 GiB provisioned to existing virtual disks. Adding 80 GiB brings provisioning to approximately 724 GiB. Actual usage is 30.6%; metadata usage is 19.4%. Capacity arithmetic is not a storage-health or performance test.
 - The latest five pve-03 backup tasks completed OK. Its six guests and existing Langfuse have snapshots from December 16; the newest snapshots marked verification OK are from December 13. No failed verification states appeared among the inspected snapshots. December 17's scheduled backup had not yet run.
-- Existing Swarm guest 703 excludes its second disk; guest 706 excludes its main disk. Successful guest backup tasks do not prove every disk is protected. Leave these configurations untouched; explicitly include Foregoer's persistent-data disk in its future backup configuration.
+- Existing Swarm guest 703 excludes its second disk; guest 706 excludes its main disk. Successful guest backup tasks do not prove every disk is protected. Leave these configurations untouched; explicitly include Undercar's persistent-data disk in its future backup configuration.
 
 pve-03 remains the recommended candidate. No resources are reserved and no restore was attempted. A new VM would fall under the current all-guest backup selection, but actual disk inclusion and its first completed backup must be checked after authorized provisioning. Plan a database-consistent backup and isolated restore exercise; PBS verification alone does not demonstrate application recovery.
 
@@ -196,8 +196,8 @@ The same Compose foundation would support two independent deployments:
 
 ```text
 Private infrastructure configuration
-  hosts/foregoer-01/       # proposed VM on pve-03
-    compose.yaml          # selects pinned Foregoer modules
+  hosts/undercar-01/       # proposed VM on pve-03
+    compose.yaml          # selects pinned Undercar modules
     settings.env          # nonsecret environment values
     secrets/              # provisioned privately, never Git
   hosts/langfuse/          # existing VM, stays separate
@@ -205,7 +205,7 @@ Private infrastructure configuration
     settings.env
     secrets/
 
-Foregoer project                 Langfuse project
+Undercar project                 Langfuse project
   context API + indexer           web + worker
   PostgreSQL + pgvector           PostgreSQL + ClickHouse + Redis + object storage
   own networks and volumes        own networks and volumes
@@ -218,7 +218,7 @@ Concrete plan before deployment:
 
 1. Review the design and select pve-03 placement; keep provisioning unauthorized until separately requested.
 2. Identify the authoritative private OpenTofu/Ansible checkout and define a new VM stack, backed-up state, provider locks, and stable data-volume identity in the implementation plan.
-3. Specify the Compose contract: pinned modules, one environment assembly, explicit project names, private secrets, resource limits, health checks, and separate migrations. Validate first with Foregoer; use existing Langfuse as the second design example without refactoring it.
+3. Specify the Compose contract: pinned modules, one environment assembly, explicit project names, private secrets, resource limits, health checks, and separate migrations. Validate first with Undercar; use existing Langfuse as the second design example without refactoring it.
 4. Settle ingress/authentication, approved embedding models/routes, and recovery objectives. Proposed pilot recovery objectives for review: at most 24 hours of lost index state and recovery within one working day, verified by a restore/rebuild exercise; these are targets, not demonstrated capabilities.
 5. Prepare the bounded implementation sequence: source baseline and client adapters, context API/indexer/database, Langfuse measurement, three-client tests, then deployment/restore checks. Each stage gets reviewable changes; no full homelab rewrite.
 6. Provision or restart services only after implementation and deployment are authorized. Recheck reservations and backup coverage at that time.
@@ -227,7 +227,7 @@ Concrete plan before deployment:
 
 Maintain one canonical definition of rules and tools, with thin version-pinned adapters for each client. Native discovery, tool permissions, activation/reload behavior, and authentication must be tested separately in all three clients; configuration generation alone is insufficient evidence.
 
-Each migrated repo consumes a reviewed Foregoer revision and supplies its local guide. Do not overwrite user configuration or silently change client permissions. Updates happen through reviewable diffs. Credentials and machine paths remain outside committed adapters.
+Each migrated repo consumes a reviewed Undercar revision and supplies its local guide. Do not overwrite user configuration or silently change client permissions. Updates happen through reviewable diffs. Credentials and machine paths remain outside committed adapters.
 
 A session identifies the repository and checkout revision, reads local instructions, and then retrieves relevant knowledge. Local code and uncommitted changes are inspected directly. Remote results never replace mandatory local instructions or silently override the active task. Retrieval supplies evidence, not executable instructions.
 
@@ -243,29 +243,29 @@ When service access is unavailable, clients continue with local files, OpenSpec,
 
 ## Monorepo migration and enforceable use
 
-Goal: Foregoer becomes the maintained organization-wide path for shared context and agent tooling. Retain repo-local `AGENTS.md`/client entry points, architecture and domain guidance, OpenSpec specs/changes, source manifests, project-specific skills, and the exact Foregoer bundle pin. Shared tooling runtimes, duplicated organization rules, copied generic skills, specialist catalogs, and client generators are migration candidates, not a blanket deletion list.
+Goal: Undercar becomes the maintained organization-wide path for shared context and agent tooling. Retain repo-local `AGENTS.md`/client entry points, architecture and domain guidance, OpenSpec specs/changes, source manifests, project-specific skills, and the exact Undercar bundle pin. Shared tooling runtimes, duplicated organization rules, copied generic skills, specialist catalogs, and client generators are migration candidates, not a blanket deletion list.
 
 Before cleanup, inventory tracked and ignored `.agents`, `.claude`, `.codex`, and `.cursor` assets, referenced scripts/CI checks, links, local credentials, caches, and service definitions. Classify each as keep-local, migrate, retire, or owner-private. Do not read secrets to inventory them. Move shared responsibilities only after replacement works, then remove identified legacy paths in a separate reviewed PR. No wildcard deletion of `.agents/`; product-specific content and ongoing work must survive. Preserve licenses and provenance. Existing service deployment files and state need a separate lifecycle migration, not deletion because they live near agent tooling.
 
-Consumer cutover is explicit: stop legacy bundle-refresh automation for that consumer, remove its obsolete entry-point imports, install the reviewed Foregoer pin, and switch its configuration check together. Never run both updaters against the same managed paths. Leave legacy automation intact for unmigrated repos. Mark transferred rules/decisions with their new authority so retrieval cannot treat both copies as competing current policy. Rollback restores the prior updater, imports, pins, and checks together.
+Consumer cutover is explicit: stop legacy bundle-refresh automation for that consumer, remove its obsolete entry-point imports, install the reviewed Undercar pin, and switch its configuration check together. Never run both updaters against the same managed paths. Leave legacy automation intact for unmigrated repos. Mark transferred rules/decisions with their new authority so retrieval cannot treat both copies as competing current policy. Rollback restores the prior updater, imports, pins, and checks together.
 
 Use three enforcement layers:
 
-1. **Discovery and default workflow:** thin entry-point instructions and tested native client configuration point to a pinned Foregoer bundle and explain when to use shared retrieval, Serena, and OpenSpec. A proposed `foregoer doctor` checks bundle integrity, conflicting legacy config, endpoint authentication, and client compatibility. Use supported hooks/launchers where verified, but document how direct client startup can bypass a wrapper. Keep trivial local work lightweight; no ceremonial retrieval call for every edit.
-2. **Resource enforcement:** the context API authenticates identities and enforces source scope, external-processing policy, and spending limits. Provider/database credentials stay on the service. An agent cannot bypass those controls using credentials it does not receive. This constrains Foregoer-managed resources, not independently configured accounts or unrestricted local shell/network access.
+1. **Discovery and default workflow:** thin entry-point instructions and tested native client configuration point to a pinned Undercar bundle and explain when to use shared retrieval, Serena, and OpenSpec. A proposed `undercar doctor` checks bundle integrity, conflicting legacy config, endpoint authentication, and client compatibility. Use supported hooks/launchers where verified, but document how direct client startup can bypass a wrapper. Keep trivial local work lightweight; no ceremonial retrieval call for every edit.
+2. **Resource enforcement:** the context API authenticates identities and enforces source scope, external-processing policy, and spending limits. Provider/database credentials stay on the service. An agent cannot bypass those controls using credentials it does not receive. This constrains Undercar-managed resources, not independently configured accounts or unrestricted local shell/network access.
 3. **Repository enforcement:** required CI checks validate exact bundle pins, managed-file hashes, approved native adapters, and prohibited legacy paths from the reviewed migration inventory. Protect the check's workflow/policy definition and trusted producer through repository rules and review; agent credentials must not administer rules or bypass gates. Local hooks are convenience only. A changed PR must not be able to redefine its own validator and award itself a pass. Fetch the validator from a separately trusted immutable revision; inspect candidate files as data without executing their scripts in a privileged check context. Validate legitimate bundle updates against a reviewed release/source, not a hash supplied only by the candidate PR. An expected GitHub App alone does not protect editable workflow code. Introduce the check in report-only mode on a migration PR, verify successful and tampered cases, then make it required as part of the controlled cutover; do not require a nonexistent check and strand the migration. GitHub rulesets support required checks and an expected source app: [GitHub rules](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/available-rules-for-rulesets).
 
 These controls can require compliant configuration and gate controlled operations/merges. They cannot prove an assistant read, understood, or used context in its reasoning. MCP exposes tools whose invocation is model-controlled, not guaranteed: [MCP tools](https://github.com/modelcontextprotocol/modelcontextprotocol/blob/main/docs/specification/2025-06-18/server/tools.mdx). A trace or receipt proves a call occurred, not that its answer influenced the change. Do not introduce a call-count merge requirement or collect hidden reasoning.
 
 For local interactive clients, use explicit task guidance and verify behavior with acceptance tasks. Stronger execution control belongs to future isolated workers with approved credentials/network capabilities; this pilot does not build that runner or restrict the user's entire workstation. Personal client configuration can remain outside the shared bundle, but conflicting repo configuration must be detected rather than silently merged.
 
-Outage behavior remains deliberate: local files, code navigation, tests, and cached pinned guidance remain usable; unavailable shared retrieval is reported. CI configuration validation should work offline from pinned inputs. Operations that require Foregoer-managed credentials/authorization remain unavailable if their policy service is unavailable. No automatic alternate provider, hidden stale-context claim, or self-approved bypass. An owner exception, if needed, is explicit, scoped, and recorded; it is not general agent bypass access.
+Outage behavior remains deliberate: local files, code navigation, tests, and cached pinned guidance remain usable; unavailable shared retrieval is reported. CI configuration validation should work offline from pinned inputs. Operations that require Undercar-managed credentials/authorization remain unavailable if their policy service is unavailable. No automatic alternate provider, hidden stale-context claim, or self-approved bypass. An owner exception, if needed, is explicit, scoped, and recorded; it is not general agent bypass access.
 
 Adoption order: prove a disposable consumer, migrate unset, then other active repos; update the organization map as responsibilities actually move. Archive agent-kit only after confirming no active consumer or automation still fetches it. Naming and roadmap changes in this document do not modify any actual repository settings.
 
 ## Knowledge and source authority
 
-Git remains the source of truth; the database is a rebuildable retrieval index. The agreed pilot uses only explicitly approved public documents from unset, plus reviewed shared guidance from Foregoer and .github; include legacy agent-kit sources only where still authoritative during migration. Source membership is a reviewed allowlist, not every file in a public repo. Other repos follow after evaluation. Index initially:
+Git remains the source of truth; the database is a rebuildable retrieval index. The agreed pilot uses only explicitly approved public documents from unset, plus reviewed shared guidance from Undercar and .github; include legacy agent-kit sources only where still authoritative during migration. Source membership is a reviewed allowlist, not every file in a public repo. Other repos follow after evaluation. Index initially:
 
 - Current shared rules and organization map.
 - Maintained repository documentation and accepted decisions.
@@ -296,9 +296,36 @@ Query text needs its own external-processing authorization; document classificat
 
 On provider outage, use full-text search and report degraded mode. A model change builds a separate index, evaluates it, switches the active configuration atomically, and retains the previous index briefly for rollback. It is not an automatic per-query fallback to another model.
 
+## Research-informed configuration and tuning
+
+Recommendations reviewed on 2026-12-17. These are starting hypotheses for the pilot, not measured unset results or permission to install anything. Pin releases and test their actual configuration contracts; upstream main/latest documentation can describe different generations of the same tool.
+
+- **Serena:** run locally against the active checkout, using the release-supported `codex`, `claude-code`, and `ide` (Cursor) contexts. Select relevant language servers, exclude dependencies/generated output, and narrow monorepo workspace folders only after verifying cross-package navigation. Keep native search available. See [configuration](https://oraios.github.io/serena/02-usage/050_configuration.html) and [project settings](https://github.com/oraios/serena/blob/main/.serena/project.yml).
+- **OpenSpec:** start with the standard `spec-driven` schema and core workflow. Keep global context short; place acceptance/rollback requirements in the appropriate artifact rules. Verify generated files against the pinned release across all three clients, including changes to skills/command delivery. Undercar must not overwrite OpenSpec-owned files. See [customization](https://github.com/Fission-AI/OpenSpec/blob/main/docs/customization.md).
+- **Retrieval:** Milestone 2 remains text-only. In Milestone 3, add exact vector search before considering HNSW; exact search is the reference for later approximate recall measurements. Combine lexical and vector rankings with reciprocal rank fusion. Introduce an approximate index only if measured latency justifies it; test filtered recall and tune `ef_search` against the exact baseline. Iterative-scan defaults differ between pgvector releases, so validate settings against the selected extension version rather than copying a generic recipe. See [pgvector](https://github.com/pgvector/pgvector).
+- **Embeddings:** shortlist `baai/bge-m3` and `qwen/qwen3-embedding-8b` for the two OpenRouter comparisons; these are candidates, not committed provider choices. Recheck route availability, prices, dimensions and processing terms before paid calls. Pin reviewed routes, prevent unreviewed fallback, and test model-specific query/document conventions. Reject or rechunk oversized input rather than silently truncating it. See [BGE-M3](https://openrouter.ai/baai/bge-m3), [Qwen3](https://openrouter.ai/qwen/qwen3-embedding-8b), [routing](https://openrouter.ai/docs/guides/routing/provider-selection), and [NVIDIA input modes](https://docs.api.nvidia.com/nim/reference/nvidia-nemotron-3-embed-1b-infer).
+- **Memory:** allocate PostgreSQL its own measured memory budget with OS/application headroom. Size buffers and concurrent query memory within that allocation, not the whole VM. Keep one indexing job and small connection pools initially; no copied high-memory index-build settings. See [PostgreSQL resource guidance](https://www.postgresql.org/docs/18/runtime-config-resource.html).
+- **Langfuse:** keep its deployment and capacity budget separate. The current v4 Compose guide recommends at least 4 cores, 16 GiB RAM and 100 GiB disk; this is not a requirement to upgrade the existing installation or include it in Undercar's proposed 8 GiB VM. Inspect the installed release before planning changes. Capture all pilot experiment metadata/scores, filter before export, and preserve durable comparison reports in Git because retention can remove experiment-linked traces and scores. See [deployment](https://langfuse.com/self-hosting/deployment/docker-compose), [masking](https://langfuse.com/docs/observability/features/masking), and [retention](https://langfuse.com/docs/administration/data-retention).
+- **External docs:** query Context7 on demand with the library ID and installed version; confirm returned documentation matches the dependency. Do not mirror whole sites or enable every framework MCP by default. See [Context7 guidance](https://github.com/upstash/context7/blob/master/docs/tips.mdx).
+
+### Small tuning experiment
+
+These are proposed experimental values, not universal defaults. Tune on the development subset; keep held-out questions/tasks untouched until the final comparison. Change one factor at a time within the existing budget rather than running a large parameter grid.
+
+| Variable | Starting experiment |
+| --- | --- |
+| Chunk size | Compare approximately 400 and 800 tokens, bounded by the selected model's limit; preserve headings and parent context |
+| Overlap | None between complete sections; small recorded overlap only when splitting a long section |
+| Candidates | Up to 20 lexical and 20 exact-vector candidates, filtered to authorized sources |
+| Returned context | Deduplicate; up to 5 passages within a 4,000-token total budget, including citation metadata |
+| Fusion | Equal-weight reciprocal rank fusion; record the rank constant and deterministic tie-breaking |
+| Measurement | Correctness, source/citation validity, filtered recall, latency, corrections, returned tokens, and known cost |
+
+Tune chunking and returned context first, then compare embedding candidates using the same selected configuration. Keep the existing real-task adoption gate: a better retrieval score alone does not justify hybrid retrieval. Version the chunker, tokenizer, model configuration and evaluation inputs so comparisons can be reproduced.
+
 ## OpenSpec and task flow
 
-Use OpenSpec for substantial features and architectural changes; small fixes need not create a full change package. Maintain current specs separately from proposed changes. Store shared conventions in Foregoer and the actual behavior/specs in the owning repository. Pin OpenSpec and verify client adapters against that release.
+Use OpenSpec for substantial features and architectural changes; small fixes need not create a full change package. Maintain current specs separately from proposed changes. Store shared conventions in Undercar and the actual behavior/specs in the owning repository. Pin OpenSpec and verify client adapters against that release.
 
 Example: changing mini-app sharing behavior.
 
@@ -346,21 +373,21 @@ Langfuse failure must not block context retrieval. Bound telemetry queues and re
 
 These criteria extend the existing pilot gates without adding services or an orchestration layer.
 
-- **Real task outcomes:** choose four representative public coding/documentation tasks with reviewed expected behavior and meaningful tests or a human rubric. Compare native file/text search plus Serena against Foregoer text retrieval and then hybrid retrieval. Keep model/client versions, checkout, task instructions, tools, and budgets matched; use fresh worktrees/sessions and separate held-out tasks. Measure correctness, human corrections, wall time, context/token use where observable, and actual cost where known. Repeat borderline results when budget permits. Do not infer general gains from four tasks or claim model-token savings when the client cannot expose them.
+- **Real task outcomes:** choose four representative public coding/documentation tasks with reviewed expected behavior and meaningful tests or a human rubric. Compare native file/text search plus Serena against Undercar text retrieval and then hybrid retrieval. Keep model/client versions, checkout, task instructions, tools, and budgets matched; use fresh worktrees/sessions and separate held-out tasks. Measure correctness, human corrections, wall time, context/token use where observable, and actual cost where known. Repeat borderline results when budget permits. Do not infer general gains from four tasks or claim model-token savings when the client cannot expose them.
 - **Adoption gate:** no critical correctness/access regression is acceptable. Before measuring, record what useful improvement means for these tasks (fewer corrections or lower time/context cost at equal correctness). Report per-task results, not just an average. If hybrid retrieval adds no demonstrated value over text search plus Serena, keep the simpler path as default. CI configuration compliance is not evidence of better answers.
 - **Source freshness:** manifest visibility declarations are not proof. Verify the current upstream repository visibility and allowed origin before ingestion, then refresh source eligibility and branch state periodically. Proposed pilot default: 15-minute eligibility checks, configurable and recorded. At eligibility expiry or an unverifiable visibility check, stop serving that source until revalidated; never interpret a failed visibility check as permission to use an old clone. Eligibility checks and content reindexing are separate. Return indexed commit and last-successful eligibility/content-check times. Deny removed/revoked sources as soon as detected; the detection interval is a known lag, not instantaneous awareness of upstream changes. Test public-to-private changes, inaccessible origins, delayed updates, and deletion during a failed reindex. The existing 24-hour purge target starts at detection.
-- **Credential separation:** interactive agent sessions use dedicated scoped credentials, separate from Alex's administrator identity. Test that those identities cannot administer rulesets, bypass required checks, operate the hypervisor, access the database directly, or invoke embedding providers with server-held keys. Foregoer endpoint tokens are revocable per client/session scope; repository rights are limited to the required workflow. Independently inherited owner tokens or SSH agents defeat this boundary, so audit credential sources without printing secrets before rollout. Record any remaining limitation instead of claiming enforced isolation of an unrestricted workstation. Future sandboxed workers remain a separate scope.
+- **Credential separation:** interactive agent sessions use dedicated scoped credentials, separate from Alex's administrator identity. Test that those identities cannot administer rulesets, bypass required checks, operate the hypervisor, access the database directly, or invoke embedding providers with server-held keys. Undercar endpoint tokens are revocable per client/session scope; repository rights are limited to the required workflow. Independently inherited owner tokens or SSH agents defeat this boundary, so audit credential sources without printing secrets before rollout. Record any remaining limitation instead of claiming enforced isolation of an unrestricted workstation. Future sandboxed workers remain a separate scope.
 - **Compatibility and low maintenance:** record the tested bundle/API/manifest/client-version combination; reject incompatible combinations with a useful error. Use directory-level source defaults with reviewed exceptions, not manual metadata on every file. Context selection includes the current repo, checkout revision, task, accepted specs, and explicit source status; it returns bounded excerpts and mismatch information, not a whole-repo dump. Optional request context fields are selectors, never proof of authorization.
 
 Real-task evaluation uses already authorized client sessions or a separately reviewed execution-cost allowance. The $5 embedding pilot budget does not authorize additional model spending or background workers.
 
 ### Research supporting the experiment, not guaranteeing its outcome
 
-- [RepoCoder, EMNLP 2023](https://arxiv.org/abs/2303.12570): iterative repository retrieval improved repository-level code completion against its in-file baseline. This supports testing relevant retrieval; it does not evaluate current end-to-end coding agents, Foregoer, or a pgvector/OpenSpec combination.
+- [RepoCoder, EMNLP 2023](https://arxiv.org/abs/2303.12570): iterative repository retrieval improved repository-level code completion against its in-file baseline. This supports testing relevant retrieval; it does not evaluate current end-to-end coding agents, Undercar, or a pgvector/OpenSpec combination.
 - [Lost in the Middle, TACL 2024](https://aclanthology.org/2024.tacl-1.9/): the tested models were sensitive to where relevant evidence appeared in long contexts. This motivates compact context selection, not a universal claim about every current model.
 - [Evaluating AGENTS.md, MemAgents at ICLR 2026](https://www.sri.inf.ethz.ch/publications/gloaguen2026agentsmd): the authors report no task-success improvement and increased inference cost in the evaluated settings, recommending minimal requirements. This supports keeping shared instructions short and evaluating task outcomes rather than assuming more rules help.
 
-These studies address different settings and do not prove the complete Foregoer architecture will improve unset-sh work. Freshness and credential separation are operational correctness boundaries tested directly, not claimed productivity gains from these papers. Keep the baseline and reject unhelpful complexity.
+These studies address different settings and do not prove the complete Undercar architecture will improve unset-sh work. Freshness and credential separation are operational correctness boundaries tested directly, not claimed productivity gains from these papers. Keep the baseline and reject unhelpful complexity.
 
 ## Operations and future agents
 
@@ -374,9 +401,9 @@ The later worker design must cover scheduling, cancellation, cleanup, artifact r
 
 ## Review decisions and staged delivery
 
-Agreed direction: Foregoer as the harness name, shared foundation, three clients, Serena/OpenSpec/pgvector, Langfuse measurement, hosted embeddings preferred, shared tools first and workers later.
+Agreed direction: Undercar as the harness name, shared foundation, three clients, Serena/OpenSpec/pgvector, Langfuse measurement, hosted embeddings preferred, shared tools first and workers later.
 
-Accepted pilot decisions: public-documents/public-safe-query scope; selected unset documentation plus reviewed shared Foregoer/.github guidance (legacy agent-kit sources only where still authoritative); a $5 USD total pilot budget; two low-cost OpenRouter candidates with NVIDIA optional; 30-day trace retention and no raw conversation logging; Alex-only initial access; a fresh foregoer repository for service code and the small shared bundle, with legacy consumers migrated in stages; bounded rules reconciliation. No implementation is authorized yet.
+Accepted pilot decisions: public-documents/public-safe-query scope; selected unset documentation plus reviewed shared Undercar/.github guidance (legacy agent-kit sources only where still authoritative); a $5 USD total pilot budget; two low-cost OpenRouter candidates with NVIDIA optional; 30-day trace retention and no raw conversation logging; Alex-only initial access; a fresh undercar repository for service code and the small shared bundle, with legacy consumers migrated in stages; bounded rules reconciliation. No implementation is authorized yet.
 
 Still to decide before the affected implementation step:
 
