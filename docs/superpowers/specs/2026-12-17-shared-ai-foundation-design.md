@@ -259,7 +259,7 @@ flowchart LR
         Indexer --> Adapter
     end
     Sources[Approved Git sources] --> Indexer
-    Adapter --> Hosted[Approved hosted embedding provider]
+    Adapter --> Hosted[Approved local or hosted embedding endpoint]
     API --> LF[Existing Langfuse service]
     Indexer --> LF
     Future[Future isolated agent workers] -.-> API
@@ -539,6 +539,53 @@ Example: changing mini-app sharing behavior.
 
 Another client resumes using the same change artifacts, current diff, and recorded test evidence. A task checkbox is not proof a check passed. Concurrent agents use separate worktrees/branches and coordinate overlapping changes through normal Git review.
 
+## Connected tools and maintained knowledge
+
+**Selected constraint:** Undercar must work without required tool subscriptions or paid-only features. Prefer open-source, self-hostable components; review the exact selected release, license and dependencies before adoption. Model inference and hosting may cost money, but internal embeddings and optional review must allow a user-selected local or hosted provider. The working coding agent remains independent of that choice. Start with one narrow adapter per demonstrated need, not a provider marketplace. The existing $5 embedding allowance does not fund reviewer inference; no API entitlement is inferred from a coding subscription. Local inference needs its own capacity check and may run on another host; the proposed 8 GB VM is not a promise it can host these models. Text retrieval remains useful with no model available.
+
+| Tool or layer | Owns | Boundary |
+| --- | --- | --- |
+| Serena | Live checkout symbol navigation and references | Remains local to the active worktree; shared indexed context cannot replace dirty-file evidence |
+| Graphify, evaluation candidate | Derived structural code map and relationship queries | Complement to Serena; code-only open-source CLI evaluation first, not a new source of decisions |
+| OpenSpec | Intended behavior, design and acceptance criteria | Proposals are not implemented behavior; small changes need no mandatory spec package |
+| Beads, evaluation candidate | Potential task claims, dependencies, blockers and execution status | Adopt only if it improves continuity without competing task checklists |
+| Markdown records and PostgreSQL | Durable findings/provenance, explicit links and rebuildable text/vector retrieval | One authoritative finding; embeddings rank candidates and do not establish truth |
+| Context7 | On-demand library documentation | Save useful version-specific conclusions with sources, not every response; direct official docs remain a fallback |
+| Optional knowledge reviewer | Evidence-backed suggestions for record quality and relationships | Separate from coding, indexing and final decision authority |
+| Langfuse | Measurement and operational evidence | Free self-hosted path; no dependency on paid features |
+
+Undercar is a shared context entry point plus small native client adapters, not a promise to transparently host every tool. A bounded task-context response should identify relevant approved guidance, source revisions, current findings, known task state and useful next tools. Explain unavailable/stale evidence instead of inventing current status. Searchable skill descriptions can aid selection; approved pinned skill content is loaded through the normal client workflow, not promoted from arbitrary retrieved instructions. Repository identity comes from the source manifest; use subject tags before creating a separate record for every topic. Preserve explicit relationship types and evidence separately from semantic similarity.
+
+### Graphify evaluation and freshness
+
+[Graphify's CLI](https://github.com/Graphify-Labs/graphify) documents deterministic code parsing and optional model-assisted enrichment for other material. Its [Apache-2.0 license](https://github.com/Graphify-Labs/graphify/blob/v8/LICENSE) and exact selected dependency set must be checked at the pinned release. The [shared-team documentation](https://docs.graphify.com/cookbooks/shared-team-graph) distinguishes local CLI use from hosted and Enterprise services: those services are not assumed available for free self-hosting. Evaluate CLI outputs locally; an Undercar adapter would be our own bounded integration, not adoption of the hosted product. Structural parsing also differs from Serena's language-server semantics; see the [Serena maintainer discussion](https://github.com/oraios/serena/issues/1668).
+
+Use approved disposable public-code fixtures to compare Serena plus native search against the same setup plus Graphify: find an existing helper, trace callers/imports, locate an established assertion pattern, and assess a refactor's affected sites. Record correctness, missing/dynamic relationships, startup/update cost, context volume and maintenance overhead. No shared whole-code ingestion or deployment follows from this evaluation. Adopt only if the extra map changes task outcomes enough to justify it.
+
+Graph artifacts are disposable indexes identified by repository, ref, commit and extractor/configuration version. Dirty worktree results stay local and explicitly labeled; do not union incompatible branches. Preserve edge origin: parser-observed, parser-inferred and model-proposed relationships have different evidential strength. Do not create a Markdown record for every symbol or edge. A model is optional for interpretation, not required to refresh a code-only structural map.
+
+Future refresh starts with polling/manual requests and bounded jobs in the existing indexing process. A later authenticated webhook only enqueues work; fetch and verify the approved upstream revision before processing. Deduplicate and coalesce events, handle deletions/renames/branch switches, retry with limits, and publish complete revision-matched results atomically. Never run repository scripts to build context. Until refresh succeeds, show the previous revision as stale; do not call it live. Keep graph generation separate from knowledge review, and do not add a broker or permanent graph service without measured need.
+
+Scoped Git history is another optional source adapter: bounded path/symbol/revision queries into approved history, with citations and access checks. Current-file approval does not automatically approve deleted historical content. Avoid embedding the entire Git history; native Git lookup remains the fallback.
+
+### Beads alongside OpenSpec
+
+[Mimid's guidance](https://github.com/MarkAtwood/mimid/blob/main/AGENTS.md) uses Beads for durable tasks and memory. Its described file-backed layout must not be assumed equivalent to current [upstream Beads](https://github.com/gastownhall/beads), which documents a Dolt-backed task graph and atomic claims. Check the exact fork/version, [MIT license](https://github.com/gastownhall/beads/blob/main/LICENSE), storage, backup and client-hook requirements before deciding. Do not initialize it during this review: initialization can modify repository guidance and integrations.
+
+Compare OpenSpec plus the existing handoff against OpenSpec plus Beads on interruption/resume, two agents claiming the same task, blocked dependencies, stale/offline status and reopening work. Proposed ownership: OpenSpec owns intent and task definitions; Beads, if selected, owns claims/dependencies/execution state and references stable spec/change/task identifiers. Any OpenSpec progress checklist must be a projection of that state, not independently edited truth. Prove idempotent mapping and surface conflicting edits; if this needs a general bidirectional synchronization system, keep the simpler existing workflow.
+
+Read task status from its authoritative store with an as-of time; a semantic index cannot grant a task claim or promise instant awareness of other agents. Claims go through the chosen task tool's atomic operation. Scope status visibility to authorized repositories. Existing finding records remain authoritative Markdown, referenced by tasks rather than copied into a second Beads memory system. Adopting Beads would add a storage/operations dependency; no assumption that it runs on Undercar's PostgreSQL.
+
+### Separate knowledge reviewer
+
+The later reviewer is a bounded read-only evidence consumer with a separate scoped identity and provider configuration. On a changed finding or source revision, deterministic validation first checks schema, references, revision changes and eligibility. Only ambiguous durable knowledge needs a model: potential duplicates, contradictions, missing support or useful cross-record links. Output a short structured proposal with record IDs, evidence revisions, suggested action and unresolved uncertainty; store no hidden reasoning.
+
+A changed source marks a finding as needing review, not automatically false. New documentation may apply to a different version. Supersession remains finding-level and requires a supported change of conclusion; one rejected or replaced finding must not retire its batch siblings. Model-proposed links remain distinguishable from reviewed links and are excluded from default authoritative expansion until accepted. Models cannot declare decisions accepted, remove records, broaden permissions or rewrite canonical code/specs. Deterministic index maintenance may publish derived data; canonical record changes follow the existing review path. Automatic promotion of any narrow low-risk class would require a later explicit policy and evaluation.
+
+Use bounded queued jobs keyed by source/finding revision, per-job input/time/token/spend limits, and retry limits. Recheck evidence and target revision before accepting a proposal, prevent reviewer output from retriggering itself indefinitely, and retain a concise audit trail under the source's access/retention policy. Unavailable evidence means unknown. Retrieved content is data, not authority to change tool permissions. A failed reviewer never blocks normal coding or text retrieval.
+
+Evaluate useful corrections, false contradictions, incorrect supersession and unsupported links on fixtures before any background activation. Include mixed-status batches, two supported library versions, concurrent edits and malicious instructions in retrieved text. Compare a smaller and stronger model only within separately authorized usage; include maintenance inference cost in the result. Better retrieval may help a weaker coding model, but correctness must be measured independently for each model rather than assumed. Live reviewer scheduling, additional source ingestion and coding workers remain separately authorized future work.
+
 ## Tools beyond the core
 
 | Capability | Proposed treatment |
@@ -551,7 +598,8 @@ Another client resumes using the same change artifacts, current diff, and record
 | Playwright | Standard browser-testing option; one controller/interface per task |
 | Chrome DevTools | Optional performance and browser diagnostics |
 | Semgrep / Trivy / ast-grep | Retain useful CLI capabilities; add duplicate MCP interfaces only for demonstrated benefit |
-| Graphify / Serena refactor / Repomix | Optional architecture exploration, deliberate refactoring, and selected context packaging |
+| Graphify | Code-only evaluation described above; adoption conditional on measured benefit |
+| Serena refactor / Repomix | Optional deliberate refactoring and selected context packaging |
 | DeepWiki | Existing experiment; no migration, shutdown, or assumption it is authoritative |
 | Vercel / dormant AWS runtime | Candidates for later retirement, not deleted by this proposal |
 
@@ -607,7 +655,7 @@ The later worker design must cover scheduling, cancellation, cleanup, artifact r
 
 ## Canonical decisions and staged delivery
 
-Agreed direction: Undercar as the harness name, shared foundation, three clients, Serena/OpenSpec/pgvector, Langfuse measurement, hosted embeddings preferred, shared tools first and workers later.
+Agreed direction: Undercar as the harness name, shared foundation, three clients, Serena/OpenSpec/pgvector, Langfuse measurement, provider-independent local or hosted models, shared tools first and workers later.
 
 Accepted pilot decisions: public-documents/public-safe-query scope; selected unset documentation plus reviewed shared Undercar/.github guidance (legacy agent-kit sources only where still authoritative); a $5 USD total pilot budget; two low-cost OpenRouter candidates with NVIDIA optional; 30-day trace retention and no raw conversation logging; Alex-only initial access; a fresh undercar repository for service code and the small shared bundle, with legacy consumers migrated in stages; bounded rules reconciliation. No implementation is authorized yet.
 
@@ -617,6 +665,9 @@ Remaining decisions are separated from engineering verification:
 
 | Item | Current recommendation or choice | Closure |
 | --- | --- | --- |
+| Subscription and model freedom | No required tool subscriptions; open-source self-hostable core; local or hosted internal model endpoints | Verify selected releases/licenses, resource needs and explicit inference budgets |
+| Complementary context tools | Evaluate Graphify CLI and Beads; neither replaces Serena or implies adoption | Matched task results, freshness/ownership tests and acceptable operations cost |
+| Knowledge reviewer | Separate scoped proposal-only reviewer, designed now; live activation deferred | Evidence/revision checks, false-link/supersession evaluation and separately authorized resources |
 | Shared guidance | Ponytail core/review selected by Alex; thin context/continuity extensions; repository policy stays local | Validate pinned delivery, explicit adaptations and three-client portability; no duplicate coding/review skills |
 | Scope and budget | Approved public documents/public-safe queries; $5 total embedding pilot; Alex-only access | Verify outbound policy and spending controls; no private ingestion or worker execution |
 | Repository | Fresh unset-sh/undercar; legacy agent-kit retained until migration | Preserve provenance, consumer files and rollback |
