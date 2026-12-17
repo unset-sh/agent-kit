@@ -80,7 +80,7 @@ Efficiency means correct work with fewer corrections and less wasted context/eff
 Ponytail is the selected core coding guidance. The five points below summarize the combined workflow for review; they are not a second coding skill to load beside Ponytail. Undercar adds only local-policy discovery, context authority/freshness and continuity. No guidance is installed by this design change.
 
 1. **Understand the outcome and boundaries.** Read applicable local guidance, establish the authorized scope and preserve unrelated work.
-2. **Find enough evidence.** Inspect relevant code and affected callers, tests, configuration and exports. Use focused tools, check source freshness and change approach when investigation stops producing information.
+2. **Find enough evidence.** Check existing capabilities, community solutions and framework conventions before bespoke design. Inspect relevant code and affected callers, tests, configuration and exports. Use focused tools, check source freshness and change approach when investigation stops producing information.
 3. **Choose the smallest complete solution.** Prefer existing patterns, platform capabilities and installed dependencies. Preserve validation, error handling, security and accessibility; avoid speculative features and abstractions.
 4. **Verify proportionately.** Test meaningful behavior and inspect the complete diff. Follow local requirements without weakening checks, and distinguish passed checks from assumptions.
 5. **Finish clearly.** Report the result, evidence and material limitations. Leave a handoff when work must continue, with current state and the next authorized action.
@@ -122,6 +122,35 @@ Keep four logical workflows, but only two candidate Undercar-specific skills. Th
 Tool selection is one short shared reference: native exact/path search for names, Serena for symbols/references, shared retrieval for cross-repository context and external docs for unresolved version-specific questions. It covers citations, expired/conflicting sources, public-safe queries and honest local fallback during outages. It is not a fifth skill or a required retrieval call. Repository-specific commands, architecture, branches, paths and permissions stay local.
 
 Compare existing guidance, the selected Ponytail foundation alone, and Ponytail plus the thin Undercar extensions on matched tasks. Hold model/client/tools/retrieval constant. Measure correctness, corrections, unrelated edits, context volume and unproductive calls; fewer lines alone is not improvement. Include small edits, cross-package bugs, zero-finding reviews, stale context, outages and handoffs. Use two differently configured repository fixtures and verify each client's actual discovery and duplicate-loading behavior. Remove extensions that add no demonstrated value. Inspect existing investigation/handoff procedures before writing new text; preserve provenance for anything reused.
+
+### Research-first development and framework conventions
+
+Alex selected this workflow after repeated cases of agents inventing functionality or repository structures already addressed by existing tools. It extends Investigation; it is not another always-loaded skill or a research service.
+
+Before proposing substantial new functionality, a dependency, subsystem or structural change:
+
+1. Define the outcome, constraints and concrete examples without assuming a custom implementation.
+2. Inspect local guidance, actual manifests/versions, existing code and installed capabilities. Check prior decisions and research before repeating it.
+3. Consult official documentation, generators/reference projects and community solutions for the relevant versions. Search by the problem and alternative terminology, including libraries, whole projects and extension points. Existing web search plus GitHub CLI or MCP is sufficient initially; no mandatory crawler or research-agent deployment.
+4. Inspect the strongest candidates beyond their READMEs: relevant source/tests, supported APIs, releases, unresolved issues, operating cost, licence and contribution requirements. Distinguish verified behavior, upstream claims and untested assumptions. Do not rank suitability by stars alone.
+5. Present a short adopt/integrate/contribute/build comparison before committing to substantial bespoke design. Explain the remaining gap, maintenance burden and a small validation step. A tiny custom solution can win when the dependency would introduce greater complexity.
+6. Preserve the useful decision and evidence in an existing finding/decision artifact: inspected versions/revisions, sources, exclusions and revisit trigger. Link it from OpenSpec. Search results and raw tool responses do not automatically become accepted guidance.
+
+Scale effort to uncertainty and consequence. Routine edits need a quick capability check, not a formal report. Stop when the decision is supported and material uncertainties are explicit; never claim no solution exists merely because a search found none. Community opportunities belong in the comparison: an existing discussion, useful reproduction, documentation improvement or small extension. Preparing findings does not authorize posting messages, accepting contribution agreements or opening upstream PRs.
+
+**Conventions before invention:** preserve the repository's established, supported structure and use the relevant framework's documented defaults and supported extension points. For a new project, inspect the official generator/reference layout before proposing folders. Distinguish required paths, recommended conventions and illustrative examples. Do not add a generic layer, package, helper hierarchy or repository-wide restructure solely to match the agent's preferred architecture. A departure needs a concrete unmet requirement, version-specific evidence, the smallest alternative and a migration/maintenance explanation. Existing deviations are not permission for unrelated cleanup; surface conflicts with current framework requirements for a focused decision.
+
+For example, [Bun workspaces](https://bun.sh/docs/pm/workspaces) accepts configured workspace paths and illustrates `packages/` as a convention; it does not require an `apps/` plus `packages/` split. [Turborepo's layout guidance](https://turborepo.dev/docs/crafting-your-repository/structuring-a-repository) supplies that useful convention, while [Rails' getting-started guide](https://guides.rubyonrails.org/getting_started.html) explains a framework-generated application layout. These are different strengths of evidence, not a universal directory rule. The workflow is repository agnostic; exact paths remain local.
+
+Evaluate the guidance with a feature already covered by an installed library, an existing community solution with one small gap, an official framework layout and a justified exception. Success is a supported reuse or deviation decision without unnecessary code, packages or restructuring—not a quota of searches or dependencies adopted.
+
+### Apply the reuse test to Undercar
+
+The [Basic Memory comparison](../../../notes/undercar-foundation/reports/Basic%20Memory%20comparison.md) reviews v1.1.0 source and selected current-main changes. Its existing Markdown, metadata, relationship and PostgreSQL/pgvector retrieval capabilities warrant evaluation before bespoke implementation. The recommendation is to evaluate reuse with thin integration; adoption is not selected and no runtime checks have run.
+
+Keep the requirements stable while comparing engines. Shared authentication, canonical source preservation, Git-revision publication, eligibility/revocation and decision-state semantics need evidence. Basic Memory's standalone HTTP command lacks inbound authentication; MCP read-only mode can still allow indexer file writes. Its normally enabled local embeddings also differ from a strict no-inference baseline. These are explicit fit questions, not reasons to quietly weaken requirements or assume a large custom proxy is necessary.
+
+The custom Bun knowledge-engine layout below remains a candidate, conditional on this reuse decision. Do not build a competing index or scaffold its detailed modules while evaluating Basic Memory. If the existing engine fits, replace redundant implementation tasks with configuration/integration and its acceptance tests. Preserve Serena, OpenSpec, Ponytail and client-policy ownership. Do not copy upstream skills wholesale or change the roadmap merely because a feature exists upstream.
 
 ### Simplification within Investigation
 
@@ -207,7 +236,7 @@ Evaluate Ponytail alone against Ponytail plus the thin extensions with local rec
 
 ## Repository structure
 
-Alex accepted a small Bun workspace after reviewing established repository conventions. Use `apps/*` for executable entry points and `packages/*` only for code actually shared between them. Bun workspaces are sufficient initially; do not add Turborepo or another build orchestrator without a measured need.
+For custom Undercar code, Alex accepted a small Bun workspace after reviewing established repository conventions. The knowledge-engine portions are conditional on the Basic Memory reuse evaluation; this is not a requirement to rewrite an adopted Python service in Bun. Use `apps/*` for executable entry points and `packages/*` only for code actually shared between them. Bun workspaces are sufficient initially; do not add Turborepo or another build orchestrator without a measured need.
 
 ```text
 undercar/                          # new repository, created only after authorization
@@ -668,6 +697,8 @@ Remaining decisions are separated from engineering verification:
 | Subscription and model freedom | No required tool subscriptions; open-source self-hostable core; local or hosted internal model endpoints | Verify selected releases/licenses, resource needs and explicit inference budgets |
 | Complementary context tools | Evaluate Graphify CLI and Beads; neither replaces Serena or implies adoption | Matched task results, freshness/ownership tests and acceptable operations cost |
 | Knowledge reviewer | Separate scoped proposal-only reviewer, designed now; live activation deferred | Evidence/revision checks, false-link/supersession evaluation and separately authorized resources |
+| Research-first workflow | Compare existing capabilities/community solutions; follow supported framework conventions before bespoke design | Version-specific evidence and proportionate reuse/deviation examples |
+| Knowledge engine | Evaluate Basic Memory reuse before custom implementation; adoption unselected | Resolve source preservation, auth/scope, revision consistency and inference behavior; see fit-gap report |
 | Shared guidance | Ponytail core/review selected by Alex; thin context/continuity extensions; repository policy stays local | Validate pinned delivery, explicit adaptations and three-client portability; no duplicate coding/review skills |
 | Scope and budget | Approved public documents/public-safe queries; $5 total embedding pilot; Alex-only access | Verify outbound policy and spending controls; no private ingestion or worker execution |
 | Repository | Fresh unset-sh/undercar; legacy agent-kit retained until migration | Preserve provenance, consumer files and rollback |
