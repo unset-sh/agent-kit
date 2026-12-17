@@ -45,7 +45,7 @@ Limit the initial rules reconciliation to conflicts affecting the pilot: ownersh
 
 ## Areas of work
 
-Areas describe ownership; the five milestones describe delivery order. They are not six independent projects or permission to build everything in parallel.
+Areas describe ownership; the five milestones describe delivery order. They are not seven independent projects or permission to build everything in parallel.
 
 | Area | Owns | First useful result | Delivery milestones |
 | --- | --- | --- | --- |
@@ -55,8 +55,17 @@ Areas describe ownership; the five milestones describe delivery order. They are 
 | Evaluation | Questions and real tasks, baseline comparisons, cost/quality reports, Langfuse and tested cleanup command | Reproducible evidence showing whether shared context helps | Define in 1, baseline in 2, compare in 3 |
 | Adoption and enforcement | Pinned bundle, native adapters, doctor, trusted CI checks, selective migration and rollback | Disposable consumer can adopt and roll back safely | Build/test in 4; actual cutover in 5 |
 | Operations and recovery | Portable Compose, private IaC/Ansible, capacity, network, secrets, scheduling, backups and restore | Reviewable deployment with proven recovery prerequisites | Package in 4; authorize and roll out in 5 |
+| Skills and behavior | Minimal shared rules, task-specific procedures, tool selection and codebase working habits | Reviewed disposition inventory and measured guidance improvements | Assess in 1, compare in 2–3, package in 4 |
 
 Keep shared service logic in the knowledge package. These areas do not imply a package or service for each row. Evaluation owns cleanup behavior; operations owns its schedule and credentials. Local tools remain checkout-local while retrieval is shared.
+
+## Skills and behavior
+
+Area seven assesses how agents use tools and work in repositories; it does not introduce another service. The [rules and skills assessment](../../../notes/undercar-foundation/reports/Rules%20and%20skills%20assessment.md) records current evidence and proposed keep/simplify/project-specific/retire dispositions. Retirement means exclusion from a future reviewed bundle after replacement, not immediate deletion. Preserve decision history, licenses, pinned vendor content, local domain rules, generated-file ownership and service assets.
+
+Keep a short always-loaded contract and task-specific procedures on demand. Tool guidance should distinguish native search, Serena, shared retrieval and external version-aware documentation. Codebase guidance should cover existing patterns, proportional planning, focused diffs, meaningful tests, review and evidence-based handoff. Reconcile overlapping plugin/skill/role routing without introducing mandatory call counts, delegation or ceremonies for trivial tasks.
+
+Assess guidance on the real tasks with the client/model/tools/retrieval configuration held constant, including negative routing cases, stale context, outages and resume work. Measure correctness, corrections, unnecessary calls, context volume and unrelated changes. A static inventory is not proof of behavioral improvement. Resolve conflicting dependency, artifact, credential and release policies explicitly before distributing new guidance; existing exceptions do not silently become shared permissions.
 
 ## Repository structure
 

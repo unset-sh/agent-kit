@@ -14,7 +14,7 @@
 
 ## Areas and delivery order
 
-The [six areas of work](../specs/2026-12-17-shared-ai-foundation-design.md#areas-of-work) separate responsibilities. Use this map to review an area without losing its prerequisites:
+The [seven areas of work](../specs/2026-12-17-shared-ai-foundation-design.md#areas-of-work) separate responsibilities. Use this map to review an area without losing its prerequisites:
 
 | Area | Tasks in this plan | Completion evidence |
 | --- | --- | --- |
@@ -24,6 +24,7 @@ The [six areas of work](../specs/2026-12-17-shared-ai-foundation-design.md#areas
 | Evaluation | Milestone 1 datasets/tasks; milestone 2 baseline; milestone 3 comparisons and cleanup | Reproducible task results, bounded spending and retention evidence |
 | Adoption and enforcement | Milestone 4 bundle/export/migration/CI; milestone 5 consumer cutover | Dry-run, rollback and tamper tests before real migration |
 | Operations and recovery | Milestone 4 Compose; milestone 5 private deployment and restore | Reviewed infrastructure diff, first backup and isolated recovery |
+| Skills and behavior | Milestone 1 inventory/routing cases; milestones 2–3 controlled comparison; milestone 4 selected bundle | Reviewed dispositions, negative-trigger checks and measured task benefit |
 
 Delivery remains sequential: **connect → useful text retrieval → measured semantic retrieval → package and prove adoption → authorized rollout**. Areas are ownership boundaries, not additional services or milestones.
 
@@ -85,7 +86,7 @@ Each runtime workspace gets its own manifest; the root declares `apps/*` and `pa
 
 ## Milestone 1: Prove the connection
 
-**Areas:** Foundation, local context, evaluation definitions.
+**Areas:** Foundation, local context, evaluation definitions, skills/behavior inventory.
 
 **Files:** Create `docs/compatibility.md`, `templates/sources/schema.json`, `templates/sources/public.example.json`, `evaluations/datasets/public-context.json`, `apps/context/src/{main,mcp}.ts`, and `checks/connection-smoke.test.ts`. After execution authorization, create the fresh repo with reviewed visibility/license/settings and minimal policy, then add workspace configuration when the first runnable app needs it. Selectively port agreed guidance; leave legacy sync destinations intact in agent-kit.
 
@@ -94,6 +95,7 @@ Each runtime workspace gets its own manifest; the root declares `apps/*` and `pa
 - [ ] When creating the new repository after authorization, record the source review commit, transfer the maintained design/plan, repair relative links, and preserve provenance/licenses for selected legacy assets. Keep a pointer in agent-kit; do not copy its obsolete policy wholesale.
 - [ ] Select a small explicit public-document allowlist from unset, Undercar, and .github, plus explicitly selected still-authoritative legacy agent-kit documents. Review contradictions, authority/status, and supersession before indexing. Use directory-level manifest defaults with reviewed exceptions to avoid annotating every file. Record actual paths and revisions, not just repository names. Use about 20 real questions with expected sources, no-answer cases, and clear success criteria; reserve a subset for final comparison rather than tuning every case.
 - [ ] Before any baseline task run, validate the pinned Serena tools interface in each actual client: active checkout, representative symbol/reference lookup, uncommitted rename and divergent worktree isolation. Record versions and native-search fallback. Use minimal disposable configuration; defer managed adapters and broader OpenSpec integration to Milestone 4.
+- [ ] Review the linked rules/skills assessment against current canonical sources, local overrides, discovery links, generated exports and plugin routing. Classify exact paths as keep, simplify, project-specific or retire; preserve vendor provenance and service/state assets. Resolve policy conflicts before distribution. Define skill trigger/non-trigger cases; this inventory does not authorize deleting or editing current guidance.
 - [ ] Select four representative public coding/documentation tasks and define expected behavior plus a human rubric or meaningful tests. Record what improvement would justify added complexity before seeing results. Use authorized interactive sessions only; any additional model spending needs its own allowance.
 - [ ] Record tested Bun/client/MCP SDK versions and choose the transport/authentication mechanism supported by all three clients. Record native configuration requirements and the intended homelab connection model; do not introduce a custom auth system solely for this pilot.
 - [ ] Write tests rejecting private manifests, unknown states, arbitrary origins/path escapes, missing credentials, invalid/revoked identities, and unauthorized scopes. Confirm failures using `bun test checks/connection-smoke.test.ts` before implementing the endpoint and source validation.
@@ -121,7 +123,7 @@ Each runtime workspace gets its own manifest; the root declares `apps/*` and `pa
 - [ ] Establish a metadata-only evaluation event/report interface now, before embeddings. Run the reviewed fixed dataset to record correct-source retrieval, citation validity, latency, output size, and no-answer behavior. Keep reproducible corpus/configuration IDs and baseline results; ordinary tests make no external model calls.
 - [ ] Run retrieval/database integration tests plus `bun run check`, then commit the independently usable text-search service and baseline.
 
-**Exit:** A reproducible text-only service with current citations, recoverable indexing, explicit retention/deletion behavior, and a measured baseline. No vector model selection is required to review this result. Record native-search-plus-Serena and Undercar text-search results for the real-task baseline, not just passage retrieval scores.
+**Exit:** A reproducible text-only service with current citations, recoverable indexing, explicit retention/deletion behavior, and a measured baseline. No vector model selection is required to review this result. Record native-search-plus-Serena and Undercar text-search results for the real-task baseline, not just passage retrieval scores. Preserve the current guidance baseline for the separate skills/behavior comparison.
 
 ## Milestone 3: Add measured semantic retrieval
 
@@ -142,6 +144,7 @@ Each runtime workspace gets its own manifest; the root declares `apps/*` and `pa
 - [ ] Run the small tuning experiment from the design: compare heading-aware 400/800-token chunks, record overlap, start with 20 candidates per retrieval path and at most 5 passages/4,000 returned tokens. Keep held-out cases separate; tune chunking/context first, then compare models. Use exact vector search as the semantic baseline. Defer HNSW until latency measurements justify it, then compare filtered recall against exact search and verify release-specific scan settings.
 - [ ] Run authorized comparisons within the cap using separate index versions, including the held-out cases. Require all access/deletion cases to pass and all citations to resolve. Hybrid retrieval must match or improve correct-source retrieval; also report latency, context size, cost, and small-sample limits. If it adds no value, retain text retrieval and investigate before expanding.
 - [ ] Compare the four real tasks using native search plus Serena, Undercar text retrieval, and hybrid retrieval in fresh worktrees/sessions. Match client/model versions, prompts, permissions, source revisions, and budgets. Record correctness, corrections, elapsed time, observable context/token use, and known costs; repeat borderline results within approved budgets and report limitations. No critical correctness/access regression is acceptable. Retain text search as default unless hybrid adds demonstrated task value under the preregistered criteria; retrieval scores alone do not pass this gate.
+- [ ] Evaluate candidate guidance against current guidance with model, client, tools and retrieval held constant. Include small-task non-triggers, stale/conflicting context, outages and resume handoff. Record correctness, corrections, unnecessary calls, context volume and unrelated edits; reject unhelpful complexity before testing combined changes.
 - [ ] Commit implementation and nonsecret evaluation evidence in reviewable changes. Model switches activate a complete index atomically and retain an eligible previous index for rollback within the retention policy.
 
 **Exit:** Measured evidence for or against the semantic layer, functioning budget/recovery controls, and verified telemetry behavior. No production deployment or silent increase of the budget.
@@ -154,6 +157,7 @@ Each runtime workspace gets its own manifest; the root declares `apps/*` and `pa
 
 **Interfaces:** `exportClients(bundle, targetRoot, mode: "check" | "write")` reports managed changes/conflicts. Exact reviewed bundle revisions supply guidance; user-edited files are not overwritten. OpenSpec owns its generated artifacts. Compose uses stable project/storage identities, pinned images, health checks, a separate migration action, and explicit environment assembly.
 
+- [ ] Package only reviewed and evaluated shared guidance; retain project-specific instructions locally. Preserve explicit overrides and history, and verify trigger/non-trigger behavior across all three clients. Do not copy the whole legacy skill catalog or enable plugins as a side effect.
 - [ ] Derive client templates from the configurations proven in Milestone 1. Add the bundle/API/manifest/client compatibility matrix now that managed generation exists. Test idempotence, user-edit conflicts, path escapes, unmanaged settings preservation, and server code excluded from the distributed bundle. Keep the legacy agent-kit entry point operational for unmigrated consumers; the new Undercar bundle uses its own explicit source and managed-file contract.
 - [ ] Test pinned OpenSpec with project-local scope, the standard spec-driven schema, core workflow, short context and artifact-specific rules in a disposable fixture, document file ownership, and ensure Undercar does not regenerate the same artifacts. Verify a change/resume flow and a Serena code lookup in each client. Resolve contradictory delivery docs with generated-file fixtures and preserve edited files through update/rollback. Use one Serena tools-interface process per worktree; test divergent worktrees, branch changes and uncommitted renames. Defer REPL until separately evaluated. Use the pinned Serena release's client contexts and actual checkout, configure relevant language servers/exclusions, and verify cross-package lookup before narrowing workspace folders. Check Context7 documentation against installed dependency versions. Report any client/version limitations instead of claiming parity from discovery alone.
 - [ ] Keep the catalog limited to the working core. Document optional framework integrations already discussed, including Drizzle, but defer implementing the full profile catalog until a concrete task needs it. Do not change permission grants or install unrelated tools.
