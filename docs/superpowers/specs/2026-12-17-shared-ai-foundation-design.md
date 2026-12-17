@@ -178,6 +178,25 @@ Markdown remains the source of truth. Begin with exact/text search and metadata 
 
 Only explicitly allowlisted public-safe records enter the pilot corpus. A header is not authorization to publish, index or send data to an embedding provider. Private code findings and handoffs remain outside the public-doc pilot; later private ingestion requires a separate policy decision. Record retrieval does not expand the current embedding budget or authorize background calls.
 
+### Explicit record links
+
+Give each record a stable ID unique within its repository; moving a file does not change its ID. Finding anchors are unique within the record. Optional YAML `related` and `supersedes` lists reference these IDs. Bare IDs resolve in the same repository; cross-repository references explicitly include the canonical repository identity. A reference identifies a record, while a returned citation identifies its actual indexed revision and anchor.
+
+```yaml
+related:
+  - upload-timeout-investigation
+supersedes:
+  - previous-response-review
+```
+
+`related` expresses an association, not dependency, approval or evidence of implementation. `supersedes` points from the replacement to the older record; only reviewed source authority can make that replacement current. A proposed record cannot silently retire accepted guidance. Similarity scores never create either relationship or establish acceptance, implementation or verification.
+
+Extract the explicit links into PostgreSQL alongside record metadata, derived from Git and rebuilt with the index. No graph database or graph service is needed. Validate duplicate IDs, missing/ambiguous targets and supersession cycles; do not guess a target or apply invalid supersession. Report diagnostics to authorized maintainers. Publish content and resolved links consistently with source snapshots; recheck eligibility at retrieval time.
+
+Text search can optionally expand a matched record by **at most one hop along its declared links**, with no recursive traversal. Linked context shares the existing passage/token budget, is deduplicated, and includes its relationship, source citation and decision/implementation/verification states. Apply repository scope, access, eligibility, document-state and external-processing rules to each target before including it; a link cannot expand authorized query scope. Historical/superseded or proposed targets require the existing explicit status selection. Do not expose inaccessible target identifiers, titles, snippets or existence diagnostics in retrieval responses. Deleted, expired or unresolved targets yield no linked passage, never stale cached content. Explicit links to unavailable artifacts remain useful locally but do not imply shared-index availability.
+
+This is optional context enrichment for exact/text retrieval in Milestone 2; embeddings may later discover related concepts but do not own these links. Keep the initial record format unchanged beyond the optional lists.
+
 ### Mixed-status acceptance scenario
 
 In Milestone 2, use an approved public-safe review batch containing an accepted-but-unimplemented change, a rejected proposal and an unverified finding. Exact/text retrieval must preserve each item's ID, evidence, qualifications and separate states. A fresh session combines those results with an explicitly supplied handoff and live checkout: it does not describe the accepted change as current behavior, revive the rejected proposal without new evidence, or report the unverified finding as tested. A changed checkout triggers inspection of affected evidence, not automatic rewriting of decisions. Review-only scope still produces no code changes.
