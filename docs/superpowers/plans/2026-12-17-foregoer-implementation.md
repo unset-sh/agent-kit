@@ -6,7 +6,7 @@
 
 **Architecture:** Two thin processes, context and indexer, share one knowledge package. Git owns authoritative documents; PostgreSQL owns a rebuildable full-text/vector index. Client configuration and private infrastructure remain distinct from the service implementation.
 
-**Tech Stack:** Bun/TypeScript workspaces, PostgreSQL + pgvector, MCP, Serena, OpenSpec, hosted embeddings, Langfuse, Docker Compose; existing private OpenTofu/Ansible for later deployment. Exact added dependency versions are reviewed and pinned in Task 1.
+**Tech Stack:** Bun/TypeScript workspaces, PostgreSQL + pgvector, MCP, Serena, OpenSpec, hosted embeddings, Langfuse, Docker Compose; existing private OpenTofu/Ansible for later deployment. Exact added dependency versions are reviewed and pinned when their milestone introduces them.
 
 **Spec:** [Foregoer design](../specs/2026-12-17-shared-ai-foundation-design.md). Read both before executing any task.
 
@@ -27,21 +27,27 @@
 
 ## Delivery and decision gates
 
-Treat this as one dependency-ordered pilot with separately reviewable changes: client/source contract (Tasks 1–2), knowledge service (3–6), measured pilot (7), deployment assets (8), private provisioning and rollout (9). Do not roll out the client bundle across the org before the pilot passes.
+Alex approved reorganizing this plan into five sequential milestones. Each produces an independently reviewable result; a milestone can use several small PRs. All checkboxes remain future work. Approval of this plan is not implementation or deployment authorization.
 
-Before Task 1 implementation: Alex must authorize implementation. Resolve the selected client/OpenSpec versions and managed-file contract in that first PR. Before Task 5 live calls: select exact provider/model routes, review data handling, and authorize credentials and public evaluation inputs within the accepted budget. Before Task 9: select final host/VM identity/network, authentication/ingress, private deployment owner, and backup/recovery targets. pve-03 is recommended but not reserved. Proposed recovery targets are 24-hour maximum index-state loss and recovery within one working day; these remain review targets, not guarantees.
+| Milestone | Deliverable | Dependency |
+| --- | --- | --- |
+| 1. Prove the connection | Reviewed corpus, minimal endpoint, authenticated three-client smoke test | Implementation authorization |
+| 2. Reliable text retrieval | Reproducible database fixture, ingestion, citations, baseline evaluation | Milestone 1 contracts |
+| 3. Measured semantic retrieval | Budgeted embeddings, hybrid search, Langfuse comparisons | Milestone 2 baseline; provider and data-policy review before paid calls |
+| 4. Package the working setup | Managed adapters, OpenSpec/Serena integration, portable deployment assets | Working and evaluated core |
+| 5. Prepare deployment | Private infrastructure plan, recovery validation, controlled rollout | Separate deployment authorization before any live changes |
 
-The deferred choices block only their dependent steps. Local fixtures, mocks, and design validation do not require selecting a homelab IP or paid provider in advance. A plan change affecting scope or data handling comes back for review.
+Choose and test MCP transport/authentication in Milestone 1. Exact homelab routing, VM identity, and secrets remain Milestone 5 decisions. If a disposable environment cannot exercise the selected authentication mechanism, record that gate as incomplete rather than claiming client parity. Start with Alex and explicit repository permissions; no team-management UI or general identity platform.
+
+Before paid calls in Milestone 3: select exact model/provider routes, verify rates and data handling, and authorize credentials and public inputs within the $5 total budget. Before live changes in Milestone 5: review placement, private infrastructure ownership, network, backups, and recovery objectives. pve-03 remains recommended, not reserved. Proposed recovery targets remain at most 24 hours of lost index state and recovery within one working day, subject to review and restore evidence.
 
 ## Review focus
 
-Five important conditions must have explicit tests:
-
-1. A public-looking query includes private pasted text: external embedding requires request authorization; source visibility alone grants nothing (Task 5).
-2. Indexing fails halfway through a source update: readers see the old complete revision, never a partial mixture (Task 3).
-3. Access is revoked after search but before fetch: fetch rechecks scope and refuses the old result (Task 4).
-4. Two requests approach the final budget cents concurrently: reservations prevent starting requests beyond the $5 cap (Task 5).
-5. A deployment switches release directories: the database identity and data persist; rollback cannot silently undo an incompatible migration (Task 8).
+- A public-looking query contains private text: request-level authorization prevents external processing (Milestone 3).
+- An update fails halfway through: readers retain the previous complete snapshot (Milestone 2).
+- A cached citation is fetched after revocation or expiry: every retrieval path rechecks policy and returns an explicit unavailable result (Milestone 2).
+- Concurrent requests or restoration of an old database would reuse the $5 allowance: durable reservations and post-restore reconciliation prevent renewed spending (Milestone 3).
+- A release path changes or schema rollback is incompatible: persistent storage identity is retained and unsafe rollback is refused (Milestones 4–5).
 
 ## File and interface map
 
@@ -50,7 +56,7 @@ All paths below are proposed future files unless identified as existing. No empt
 | Area | Files | Responsibility |
 | --- | --- | --- |
 | Existing distribution | `sync.mjs`, `checks/sync.test.mjs`, `checks/shipped.test.mjs`, `rules/*.md`, `templates/AGENTS.md`, `templates/CLAUDE.md` | Preserve tested sync behavior; make changes explicit |
-| Consumer definitions | `templates/clients/{codex,claude,cursor}/`, `templates/sources/schema.json`, `templates/sources/public.example.json`, `tools/catalog.json`, `tools/profiles/*.json` | Canonical bundle inputs and source contract |
+| Consumer definitions | `templates/clients/{codex,claude,cursor}/`, `templates/sources/schema.json`, `templates/sources/public.example.json`, `tools/catalog.json` (minimal core profiles first) | Canonical bundle inputs and source contract |
 | Export | `scripts/export-clients.ts`, `checks/client-export.test.ts` | Client-specific adapters from shared definitions |
 | Shared types | `packages/knowledge/src/contracts.ts` | Manifest, identity, query/result, index, provider contracts |
 | Knowledge | `packages/knowledge/src/{sources,indexing,retrieval,embeddings,telemetry}/`, `packages/knowledge/src/database/`, `packages/knowledge/migrations/` | All shared runtime behavior; unit tests beside code |
@@ -60,116 +66,91 @@ All paths below are proposed future files unless identified as existing. No empt
 
 Each runtime workspace gets its own manifest; the root declares `apps/*` and `packages/*` and one `bun.lock`. Keep the current `bun run check` tests intact and extend that command to include new checks as they exist. Do not add a generic utilities package or move existing tests solely for symmetry.
 
-## Task 1: Reviewed source and client contracts
+## Milestone 1: Prove the connection
 
-**Files:** Modify existing `CLAUDE.md`, `rules/org.md`, `rules/working.md`, and affected checks only where the new scope requires it. Create `templates/sources/schema.json`, `templates/sources/public.example.json`, `checks/source-manifest.test.mjs`, and a short compatibility decision in `docs/`. Preserve existing `sync.mjs` destinations.
+**Files:** Create `docs/compatibility.md`, `templates/sources/schema.json`, `templates/sources/public.example.json`, `evaluations/datasets/public-context.json`, `apps/context/src/{main,mcp}.ts`, and `checks/connection-smoke.test.ts`. Modify root workspace configuration when this first runnable app needs it. Reconcile only relevant existing policy/checks in `CLAUDE.md` and `rules/`; keep `sync.mjs` destinations unchanged.
 
-**Interfaces:** A version-1 `SourceManifest` declares an allowlisted repository URL, integration branch, included paths, document states, and external-processing policy. For the pilot require `visibility: "public"`; external passage processing still requires `externalProcessing: "allowed"`. States are `current | proposed | historical | superseded`. Unknown status is not treated as current.
+**Interfaces:** A version-1 `SourceManifest` declares approved origin, integration branch, included paths, document states, and external-processing policy. Pilot sources require `visibility: "public"`; passage export also requires `externalProcessing: "allowed"`. States are `current | proposed | historical | superseded`. Start with an MCP `status` operation against fixtures; never describe fixture results as a live index. Authentication resolves a server-side `AccessContext` for Alex and authorized repositories, not tool-supplied identity claims.
 
-- [ ] Record exact tested Bun, client, Serena, OpenSpec, MCP SDK, and database candidate versions; retain current pins where compatible. Identify native client discovery paths and overlapping files before generating adapters.
-- [ ] Write manifest tests for an accepted public fixture and rejection of private sources, unknown statuses, traversal paths, arbitrary repository origins, and unsupported schema versions. Run `bun test checks/source-manifest.test.mjs`; confirm new behavior fails before implementation.
-- [ ] Implement schema/validation and update scoped policy wording. Keep executable server source out of the installed bundle; retain existing refusals unless an expressly reviewed contract change replaces them.
-- [ ] Run `bun run check`: existing 56 tests and new checks pass. Document unresolved native compatibility honestly.
-- [ ] Commit a focused contract/policy change for review; no source content is fetched or exported off-host.
+- [ ] Select a small explicit public-document allowlist from unset, agent-kit, and .github. Review contradictions, authority/status, and supersession before indexing. Record actual paths and revisions, not just repository names. Use about 20 real questions with expected sources, no-answer cases, and clear success criteria; reserve a subset for final comparison rather than tuning every case.
+- [ ] Record tested Bun/client/MCP SDK versions and choose the transport/authentication mechanism supported by all three clients. Record native configuration requirements and the intended homelab connection model; do not introduce a custom auth system solely for this pilot.
+- [ ] Write tests rejecting private manifests, unknown states, arbitrary origins/path escapes, missing credentials, invalid/revoked identities, and unauthorized scopes. Confirm failures using `bun test checks/connection-smoke.test.ts` before implementing the endpoint and source validation.
+- [ ] Implement the smallest fixture-backed endpoint with explicit authenticated scope. Use minimal native configuration in each client; do not build the managed exporter, full tool catalog, or framework profiles yet. Do not expose a network service with test identities outside its isolated test environment.
+- [ ] Demonstrate connection, successful status retrieval, and denied access in Codex, Claude Code, and Cursor using the chosen transport/authentication path. Record differences and incomplete gates.
+- [ ] Run the existing `bun run check` plus new tests. Commit the compatibility contract and working smoke test as a focused reviewable change.
 
-## Task 2: Three client adapters and OpenSpec integration
+**Exit:** The selected connection method actually works across the three clients, and the initial source/evaluation corpus is reviewed. No hosted embeddings, production deployment, or org-wide client changes.
 
-**Files:** Create `tools/catalog.json`, task profiles, client templates, `scripts/export-clients.ts`, `checks/client-export.test.ts`. Modify sync only after the managed path contract from Task 1 is reviewed. Keep the root `sync.mjs` entry point compatible if internals move.
+## Milestone 2: Build reliable text retrieval
 
-**Interfaces:** `exportClients(bundle, targetRoot, mode: "check" | "write")` returns planned managed-file changes and conflicts. Inputs identify an exact reviewed bundle revision; writes are confined to approved paths. Existing user edits cause a conflict, not an overwrite. OpenSpec owns its generated artifacts; Foregoer must not independently regenerate the same file.
+**Files:** Create `packages/knowledge/{package.json,src/contracts.ts,migrations/}`, `src/sources/{manifest,git}.ts`, `src/indexing/chunks.ts`, `src/database/snapshots.ts`, `src/retrieval/{search,fetch,status}.ts`, adjacent tests, `apps/indexer/src/main.ts`, and `evaluations/run.ts`. Introduce `deploy/environments/test/compose.yaml` now for a disposable pinned PostgreSQL/pgvector fixture; production assets come later.
 
-- [ ] Add fixture tests for all three clients, idempotence, edited-file conflicts, path escapes, unmanaged settings preservation, and server code excluded from bundle output. Run `bun test checks/client-export.test.ts`; confirm failures.
-- [ ] Implement canonical-to-client export and minimal task profiles, including optional Context7, Svelte, Better Auth/OpenFGA docs, and Drizzle inspection. Do not hardcode local machine paths, credentials, or new permissions.
-- [ ] Install pinned OpenSpec only in a disposable authorized fixture during execution, verify its native file ownership, and test that Foregoer exports do not overwrite it. Do not initialize every consuming repo.
-- [ ] Run export tests plus `bun run check`; manually verify rules/skills discovery and actual task invocation in Codex, Claude Code, and Cursor. Record unavailable clients as incomplete gates.
-- [ ] Commit adapters separately from the knowledge runtime.
+**Interfaces:** `loadManifest(input: unknown): SourceManifest`; `collectSource(manifest, revision): Promise<SourceDocument[]>`; `publishSnapshot(snapshot: SourceSnapshot): Promise<void>`; `search(request: SearchRequest, access: AccessContext): Promise<SearchResult>`; `fetch(request: FetchRequest, access: AccessContext): Promise<SourcePassage>`; `status(access: AccessContext): Promise<IndexStatus[]>`. Define shared types once in `contracts.ts`. Search accepts repo scope, status/version filters, query text, and capped output budget; returns citations, source revisions, freshness, and effective mode.
 
-## Task 3: Public source ingestion and atomic snapshots
+- [ ] Add a reproducible database fixture with explicit test project/storage identity, dummy secrets, no production Docker context, and documented cleanup confined to test resources. Validate its resolved configuration before starting it in an authorized disposable environment.
+- [ ] Write ingestion tests for chunk boundaries, exclusions, duplicates, invalid encodings, symlinks/path traversal, deleted paths, and partial failure before publication. Assert failed publication leaves the old complete snapshot active. Run `bun test packages/knowledge/src/sources packages/knowledge/src/indexing packages/knowledge/src/database` and confirm failures.
+- [ ] Implement approved Git reads without executing repository scripts, heading-aware chunks, reviewed source-status metadata, retryable jobs, and transactional snapshot activation. Run one indexing job at a time initially; add workspace manifests only for packages now used.
+- [ ] Write retrieval tests for current-repo/shared scope, explicit cross-repo access, denied repos, proposals/history, exact identifiers, no-answer results, stale revisions, bounded outputs, and malformed/oversized requests. Implement cited full-text retrieval and reuse Milestone 1 authentication in every API/MCP operation.
+- [ ] Implement a concrete initial snapshot policy: retain the active revision and ordinary superseded snapshots for 30 days. Current search uses the active revision; exact historical fetch is permitted only during retention and while the source remains authorized. Expired citations return `source_expired`, never silently substitute newer text. This 30-day index policy is an implementation proposal, separate from the accepted trace-retention period.
+- [ ] On deletion/revocation, immediately deny access to all stored revisions and dependent retrieval caches, regardless of ordinary retention. Purge affected source text and vectors within 24 hours from the active service; do not reuse their cached embeddings on reappearance without renewed policy checks. Backup copies follow the separately reviewed backup lifecycle. No query-result cache is needed initially.
+- [ ] Test fetch after revocation, expired historical citations, garbage collection, and restore of a stale snapshot. Restore must refresh current manifests/revocations before serving requests; if it cannot, retrieval stays unavailable. Cap corpus bytes/chunk count and reject or pause ingestion at its configured limit rather than silently deleting active sources.
+- [ ] Establish a metadata-only evaluation event/report interface now, before embeddings. Run the reviewed fixed dataset to record correct-source retrieval, citation validity, latency, output size, and no-answer behavior. Keep reproducible corpus/configuration IDs and baseline results; ordinary tests make no external model calls.
+- [ ] Run retrieval/database integration tests plus `bun run check`, then commit the independently usable text-search service and baseline.
 
-**Files:** Create `packages/knowledge/package.json`, `src/contracts.ts`, `src/sources/manifest.ts`, `src/sources/git.ts`, `src/indexing/chunks.ts`, `src/database/snapshots.ts`, initial migration, and adjacent tests. Add workspace configuration only now. Create `apps/indexer/src/main.ts` when it first runs this path.
+**Exit:** A reproducible text-only service with current citations, recoverable indexing, explicit retention/deletion behavior, and a measured baseline. No vector model selection is required to review this result.
 
-**Interfaces:** `loadManifest(input: unknown): SourceManifest`; `collectSource(manifest, revision): Promise<SourceDocument[]>`; `publishSnapshot(snapshot: SourceSnapshot): Promise<void>`. Documents carry repo/path/revision, status, scope, content hash, and citation boundaries. `SourceSnapshot` identifies a complete repo revision, not a partially committed batch.
+## Milestone 3: Add measured semantic retrieval
 
-- [ ] Write tests using local public fixtures for heading-aware chunks, exclusions, deletion, duplicate content, invalid encodings, symlinks/path traversal, and a failure between chunk insertion and publication. Assert the active snapshot remains unchanged on failure.
-- [ ] Confirm failures with `bun test packages/knowledge/src/sources packages/knowledge/src/indexing packages/knowledge/src/database`.
-- [ ] Implement allowlisted Git reads without running source scripts; parse document status from reviewed metadata. Use staged records and transactional activation of a complete snapshot. Use one retryable indexing worker initially; failed jobs preserve the prior complete revision.
-- [ ] Run database integration tests against a disposable pinned PostgreSQL instance, confirm deletion/revocation behavior and restart-safe job retry. Fixtures must not reach external providers.
-- [ ] Commit ingestion plus its usable indexer entry point.
+**Files:** Create `src/embeddings/{provider,openrouter,budget}.ts`, `src/retrieval/hybrid.ts`, `src/telemetry/langfuse.ts`, vector/budget migrations, and adjacent tests. Extend `evaluations/run.ts`; add public comparison reports under `evaluations/reports/`.
 
-## Task 4: Cited full-text context API and MCP
+**Interfaces:** `EmbeddingConfig` records provider route, model, dimensions, preprocessing revision, and query/document convention. `embedPublic(request, config): Promise<EmbeddingBatch>` requires explicit external-processing authorization. `reserveCost(requestId, maximumUsd): Promise<Reservation>` and `settleCost(reservationId, actualUsd)` use durable atomic accounting. `recordRetrieval(event: RetrievalEvent): void` exports metadata without raw queries/passages. `runEvaluation(cases, configuration): Promise<EvaluationReport>` uses the same corpus and criteria as the baseline.
 
-**Files:** Create `src/retrieval/search.ts`, `src/retrieval/fetch.ts`, `src/retrieval/status.ts`, `apps/context/` entry points and adapter tests. Add a versioned public benchmark dataset in `evaluations/datasets/public-context.json` now, before vector search exists.
+- [ ] Before paid calls, record two inexpensive OpenRouter routes, exact model settings, current rates/terms, public input approval, and credential delivery. NVIDIA remains optional; do not add another adapter without actually evaluating it. If a conservative cost bound is unavailable, do not call that route.
+- [ ] Integrate Langfuse measurement before the first live semantic comparison. Test metadata-only exports, bounded queues, dropped-event reporting, unknown costs, and nonblocking failure. Use a mock receiver until live Langfuse access/restart is authorized. Record local baseline reports meanwhile; live reporting stays an explicit incomplete gate.
+- [ ] Verify enforcement of 30-day trace retention on the installed Langfuse version before exporting live traces. No raw conversation logging, hidden reasoning, external model judges, or unreviewed evaluator text exports.
+- [ ] Write tests asserting zero outbound calls for unapproved documents or queries, even when they mention public libraries; authorization is a policy decision, not a claim that an automatic classifier detects all private text. Test concurrent reservations near $5, uncertain timeouts, retries, provider failures, dimension mismatch, and incompatible model/index configurations.
+- [ ] Implement one narrow provider adapter, content/configuration-keyed embedding cache, bounded batches/retries, and hybrid rank fusion. Use integer micro-USD for accounting, conservatively rounded reservations, and stable request IDs. Keep ambiguous/unfinished requests reserved; no automatic release when a request may have been billed. Every retry that could be billed gets its own reserved allowance.
+- [ ] Add a post-restore spending gate: restored/copied budget state cannot resume outbound paid calls automatically. Require an operator reconciliation against provider-side usage and reservations outside the restored snapshot, or keep paid calls disabled. If reliable remaining credit cannot be established, reserve the uncertainty against the same $5 pilot cap; never assume a new allowance. Test restoration of an older ledger after later spending.
+- [ ] Run `bun test packages/knowledge/src/embeddings packages/knowledge/src/retrieval packages/knowledge/src/telemetry` with mocks in CI. Add labeled full-text fallback when providers are unavailable; do not silently use another embedding model.
+- [ ] Run authorized comparisons within the cap using separate index versions, including the held-out cases. Require all access/deletion cases to pass and all citations to resolve. Hybrid retrieval must match or improve correct-source retrieval; also report latency, context size, cost, and small-sample limits. If it adds no value, retain text retrieval and investigate before expanding.
+- [ ] Commit implementation and nonsecret evaluation evidence in reviewable changes. Model switches activate a complete index atomically and retain an eligible previous index for rollback within the retention policy.
 
-**Interfaces:** `search(request: SearchRequest, access: AccessContext): Promise<SearchResult>`; `fetch(request: FetchRequest, access: AccessContext): Promise<SourcePassage>`; `status(access): Promise<IndexStatus[]>`. Search accepts explicit repo scope, status/version filters, query text, and a capped result budget. AccessContext is server-derived; never trust identity claims in tool arguments. Results expose citations, revision, freshness, and effective retrieval mode. Fetch rechecks access.
+**Exit:** Measured evidence for or against the semantic layer, functioning budget/recovery controls, and verified telemetry behavior. No production deployment or silent increase of the budget.
 
-- [ ] Write tests for default current-repo/shared scope, explicit cross-repo scope, denied repos, proposed/historical filtering, exact identifiers, stale snapshots, inaccessible fetch after revocation, and bounded outputs. Assert fabricated citations are impossible because each passage maps to a stored source revision.
-- [ ] Run the new retrieval and transport tests and confirm failure.
-- [ ] Implement text retrieval, shared authorization, and thin MCP transport. Choose tested SDK adapters rather than writing a protocol implementation. Use test identities locally; do not expose an unauthenticated network service while deployment identity is undecided.
-- [ ] Run tests and record baseline correct-source retrieval, latency, and context size on the fixed public dataset. Test oversized/malformed requests and provider-independent offline operation.
-- [ ] Commit an independently usable text-search service; vector retrieval is not a prerequisite for reviewing this task.
+## Milestone 4: Package the working setup
 
-## Task 5: Budgeted hosted embeddings and hybrid search
+**Files:** Create `templates/clients/{codex,claude,cursor}/`, minimal `tools/catalog.json`, `scripts/export-clients.ts`, `checks/client-export.test.ts`, and `checks/context-pilot.test.ts`. Add app Dockerfiles, `deploy/services/{context,postgres}/compose.yaml`, `deploy/environments/example/{compose.yaml,settings.env.example}`, `deploy/checks/compose.test.ts`, and `deploy/README.md`. Modify sync only through an expressly reviewed managed-path migration.
 
-**Files:** Create `src/embeddings/provider.ts`, `src/embeddings/openrouter.ts`, `src/embeddings/budget.ts`, `src/retrieval/hybrid.ts`, vector/budget migration, and adjacent tests.
+**Interfaces:** `exportClients(bundle, targetRoot, mode: "check" | "write")` reports managed changes/conflicts. Exact reviewed bundle revisions supply guidance; user-edited files are not overwritten. OpenSpec owns its generated artifacts. Compose uses stable project/storage identities, pinned images, health checks, a separate migration action, and explicit environment assembly.
 
-**Interfaces:** `EmbeddingConfig` records provider route, model, dimensions, preprocessing revision, and query/document convention. `embedPublic(request, config): Promise<EmbeddingBatch>` consumes explicitly authorized public input. `reserveCost(requestId, maximumUsd): Promise<Reservation>` and `settleCost(reservationId, actualUsd)` use durable atomic accounting. Provider actual-cost reconciliation never retroactively authorizes an over-budget request.
+- [ ] Derive client templates from the configurations proven in Milestone 1. Test idempotence, user-edit conflicts, path escapes, unmanaged settings preservation, and server code excluded from the distributed bundle. Preserve the current root `sync.mjs` entry point/consumer compatibility during migration.
+- [ ] Test pinned OpenSpec in a disposable fixture, document file ownership, and ensure Foregoer does not regenerate the same artifacts. Verify a change/resume flow and a Serena code lookup in each client. Report any client/version limitations instead of claiming parity from discovery alone.
+- [ ] Keep the catalog limited to the working core. Document optional framework integrations already discussed, including Drizzle, but defer implementing the full profile catalog until a concrete task needs it. Do not change permission grants or install unrelated tools.
+- [ ] Add Compose checks rejecting unpinned images, secret values in examples, database host-port exposure, privileged containers/host sockets, and release-dependent volume names. Keep test fixture port access isolated and explicit; it is not the production exposure policy.
+- [ ] Implement portable modules and a safe example assembly with one clear override per module. Fit the proposed 4-vCPU/8-GiB VM budget with OS headroom, using measurements to choose service limits. Validate using the pinned Compose CLI and dummy secrets with `config --quiet`.
+- [ ] In an authorized disposable environment, test migrations, dependency failure, retries/restarts, release A-to-B data persistence, backup/restore, and refusal of incompatible-schema rollback. Explain that image rollback does not undo migrations.
+- [ ] Run cross-client acceptance for public-doc retrieval, branch/index mismatch, unavailable-service fallback, source revocation, and model switching. Run the full repository checks and document actual results.
+- [ ] Show Foregoer and existing Langfuse as independent Compose projects following the same operating contract. Do not refactor or move Langfuse. Commit packaging and docs; defer organization-wide updates until pilot acceptance.
 
-- [ ] Before any real API request, record the chosen two model routes, current rates/terms, authorized public corpus and query list, and credential provisioning method. If a reliable conservative cost bound cannot be established, do not call that route.
-- [ ] Write tests asserting no outbound call for unapproved input, even for public-library queries; two concurrent reservations cannot exceed $5; repeated content reuses cached vectors; changed models cannot search old vector spaces; dimension mismatch fails explicitly; timeout yields labeled full-text fallback.
-- [ ] Confirm failures, then implement the adapter, persistent reservation ledger, content/configuration-keyed cache, batching, retries, and rank fusion. Avoid a generic provider plugin framework; add a second adapter only if NVIDIA is actually evaluated.
-- [ ] Run `bun test packages/knowledge/src/embeddings packages/knowledge/src/retrieval`. Test restart recovery of unsettled reservations and rate-limited responses without duplicate spending. Use mocked providers for ordinary CI.
-- [ ] Run authorized public experiments within the cap and commit code plus nonsecret model/configuration metadata. Build separate index versions for each embedding configuration; do not change the active model silently.
+**Exit:** Reviewed client distribution and portable deployment assets proven against the working core. Building deployment assets does not authorize applying them.
 
-## Task 6: Langfuse measurement from the pilot's first comparison
+## Milestone 5: Prepare deployment
 
-**Files:** Create `src/telemetry/langfuse.ts`, its tests, `evaluations/run.ts`, and a reviewed report format under `evaluations/reports/`.
+**Files:** After confirming the authoritative private infrastructure repos, propose a dedicated `foregoer-01/` OpenTofu stack and Ansible `roles/foregoer/`, `playbooks/foregoer.yml`, inventory entries, and private assembly. These names are proposed, not verified current paths; none belongs in public agent-kit.
 
-**Interfaces:** `recordRetrieval(event: RetrievalEvent): void` accepts source IDs/revisions, configuration, timing, mode, usage/cost availability, and scores; raw source/query text is absent by default. `runEvaluation(cases, configuration): Promise<EvaluationReport>` uses a fixed source snapshot and expected source references.
+**Interfaces:** OpenTofu owns VM/state; Ansible deploys pinned portable release assets plus private configuration. Auth uses the mechanism proven in Milestone 1, with final homelab routing and scoped credentials. No second manually maintained copy of service definitions.
 
-- [ ] Implement this task alongside Tasks 4–5: capture the text baseline first and have measurement ready before live embedding comparisons. Do not postpone instrumentation until after pilot results.
-- [ ] Write tests for metadata-only export, redaction, bounded queues during outages, unavailable cost represented as unknown, and evaluation provenance. Confirm failures with `bun test packages/knowledge/src/telemetry`.
-- [ ] Implement the adapter and comparison runner. Use a mock receiver until restart/access to existing Langfuse is authorized; do not start its stopped VM as a test side effect.
-- [ ] Verify 30-day retention is actually configurable/enforced on the installed Langfuse version before storing live traces. If not, document and review the deletion mechanism first. Dataset definitions and selected public comparison reports remain in Git.
-- [ ] Commit instrumentation and evaluation independently. Human review validates citation support; do not substitute an unreviewed model judge.
+- [ ] Review pve-03 selection, VM ID, OS, network, ingress, and secrets. Recheck configured reservations, thin-pool headroom, and planned guest restarts. Back up OpenTofu state and commit provider locks for the new stack.
+- [ ] Prepare a diff/plan containing only new Foregoer resources; do not apply legacy definitions that would recreate existing guests or disks. Verify selected authentication works through the real planned ingress before claiming deployment readiness.
+- [ ] Confirm nightly backup selection and inclusion of every persistent Foregoer disk. Specify database-consistent backup, off-VM state backup, retention, and the proposed recovery targets. Verify restoration in an isolated environment, including current-source policy refresh and the post-restore paid-call gate.
+- [ ] Present concrete infrastructure changes for explicit deployment authorization. No apply, playbook deployment, VM start, or Langfuse restart before authorization. Unresolved host choices block deployment, not earlier local tests.
+- [ ] After authorization only, provision and configure, verify authenticated access and client acceptance, check the first real backup and isolated restore, and record measured recovery. Keep existing Langfuse separate and use its approved endpoint.
+- [ ] Roll out selected repo manifests and bundle pins gradually. Background workers, framework-profile expansion, broad tool retirement, and repository renaming remain separate work.
 
-## Task 7: End-to-end pilot acceptance across clients
-
-**Files:** Create `checks/context-pilot.test.ts`, safe cross-client fixtures, and `docs/pilot-results.md`. Modify `bun run check` to include the completed relevant suites.
-
-**Interfaces:** Uses the reviewed client bundle, search/fetch/status service, versioned index, and evaluation report from previous tasks. No new source authority or API capability.
-
-- [ ] Test one public-document task in each client, an OpenSpec change/resume flow, a code lookup with Serena, service-unavailable fallback, and a branch newer than the shared index. Handoffs require committed artifacts or an explicitly shared workspace.
-- [ ] Test model-index switching/rollback, denied source access after cached search, indexing crash/retry, and concurrent budget reservations end-to-end. Run `bun test checks/context-pilot.test.ts` and the full repository check.
-- [ ] Require every access/deletion case to pass and every citation to resolve. Hybrid retrieval must match or improve the reviewed baseline; report latency, context size, cost, and small-dataset limitations. If it does not improve value, retain the text baseline and investigate instead of expanding scope.
-- [ ] Record actual client versions, commands/results, and incomplete checks. Commit the report for review before organization-wide adoption.
-
-## Task 8: Portable Compose definitions and lifecycle validation
-
-**Files:** Create `apps/context/Dockerfile`, `apps/indexer/Dockerfile`, `deploy/services/context/compose.yaml`, `deploy/services/postgres/compose.yaml`, `deploy/environments/example/{compose.yaml,settings.env.example}`, `deploy/checks/compose.test.ts`, and `deploy/README.md`.
-
-**Interfaces:** One explicit Compose project, pinned images, persistent storage independent of release path, file-based secrets where supported, separate migration action, and observable health states. Environment assembly includes portable modules with one explicit override per module. No homelab addresses or real secrets in the application repo.
-
-- [ ] Write checks rejecting unpinned images, database host ports, secret values in example settings, privileged containers/host sockets, and release-dependent volume identities. Verify references and inclusion paths in the full assembled model.
-- [ ] Implement modules and safe example configuration. Allocate within the proposed 4-vCPU/8-GiB VM envelope with headroom for the OS; finalize limits using pilot observations, not arbitrary identical limits for every service.
-- [ ] Validate using the pinned Compose CLI with dummy secrets and `docker compose ... config --quiet`. In an authorized disposable environment, test migrations, unhealthy dependencies, process restarts, and release A-to-B switching without data loss. No production Docker context is used.
-- [ ] Rehearse backup/restore and incompatible-schema rollback refusal. Confirm image rollback does not claim to undo migrations. Document stable storage ownership and startup retry behavior.
-- [ ] Show Langfuse as a second example of the same operating contract, keeping its existing deployment and storage unchanged. Commit deployment assets; creating them is not authorization to deploy them.
-
-## Task 9: Private provisioning plan and controlled rollout
-
-**Files:** Only after identifying the authoritative private repos, propose a dedicated `foregoer-01/` OpenTofu stack and `roles/foregoer/`, `playbooks/foregoer.yml`, inventory entries, and private environment assembly in Ansible. These are proposed names, not verified existing paths. Do not create them in agent-kit or modify unrelated stacks.
-
-**Interfaces:** OpenTofu owns VM resources/state; Ansible installs a pinned Foregoer release and private environment; the application repo owns portable modules. Infrastructure consumes release assets instead of maintaining a second service-definition copy.
-
-- [ ] Review pve-03 selection, VM ID, network, OS image, authentication/ingress, and secret delivery. Recheck configured reservations, thin-pool headroom, and pending guest starts. Protect OpenTofu state and commit provider locks for the new stack.
-- [ ] Prepare a plan/diff that contains only new Foregoer resources. Do not reuse existing Swarm definitions that create blank disks over existing IDs. Define authenticated client access; private networking alone is insufficient.
-- [ ] Specify nightly backup inclusion of every persistent Foregoer disk, database-consistent recovery steps, and off-VM state backup. Review the proposed 24-hour RPO/one-working-day recovery target and demonstrate it in a disposable restore before claiming readiness.
-- [ ] Present the concrete infrastructure plan and deployment changes for explicit authorization. No `apply`, playbook deployment, VM start, or Langfuse restart before that point.
-- [ ] After authorization only: provision, configure, verify authenticated access, check first backup and isolated restore, then run the same client acceptance tests. Keep Langfuse on its existing VM and use its approved API boundary.
-- [ ] Roll out to selected repos via pinned updates. Leave background workers, other tooling removals, and repository renaming for separate decisions.
+**Exit:** Initially a reviewable deployment plan; actual rollout and recovery evidence only after separately authorized execution.
 
 ## Current plan validation
 
-This document has been checked against the design for source authority, client parity, data handling, costs, freshness, offline behavior, composition, and recovery. Task 6 overlaps Tasks 4–5 intentionally so measurements exist from the first comparison. Provider/authentication choices and private repo paths remain explicit execution gates; no guessed secrets, endpoints, or infrastructure identities are embedded in the plan.
+Self-review checked the design against all five milestones. Corpus and connection come first; a reproducible database and baseline precede embeddings; Langfuse instrumentation precedes semantic comparisons; managed distribution follows a proven core; live deployment stays separate. Retention and budget recovery have explicit tests. The 30-day superseded-index retention and 24-hour active-service purge are proposed implementation defaults for review, not claims of running behavior.
 
-Repository documentation checks can validate this PR, but none of the future runtime tests above has run. Merging documentation would not authorize implementation. The next action is review of this plan and its remaining decisions.
+Existing repository checks validate this documentation PR only. None of the future runtime tests has run. Merging documentation does not authorize implementation. The next action is review of the revised plan.

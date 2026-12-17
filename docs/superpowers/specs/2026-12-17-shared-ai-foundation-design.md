@@ -343,13 +343,15 @@ Still to decide before the affected implementation step:
 
 These do not prevent reviewing the architecture or preparing a bounded pilot plan. The builder may choose ordinary module layout, chunk sizes, polling interval, query limits, and service packaging, documenting the choices and validating them against existing conventions.
 
-Proposed sequence after design approval:
+Proposed sequence after design approval, detailed in the implementation plan:
 
-1. Reconcile shared rules and client adapters; capture a source-search baseline.
-2. Pilot approved public documents with PostgreSQL hybrid retrieval and provider comparisons, with Langfuse measurement from the start; no private or production data.
-3. Compare experiment results and verify all three clients against the same tasks.
-4. Roll out reviewed per-repo manifests, pinned kit updates, and OpenSpec conventions gradually.
-5. Review results and costs before adding reranking, broad code embeddings, or background workers.
+1. Prove the connection: reviewed public corpus, minimal MCP endpoint, and actual transport/authentication smoke tests in all three clients.
+2. Build reliable text retrieval: introduce the disposable PostgreSQL/pgvector fixture with ingestion, atomic snapshots, citations, and baseline evaluation.
+3. Add measured semantic retrieval: hosted embeddings, budget/recovery controls, hybrid search, and Langfuse comparisons.
+4. Package the working setup: managed adapters, OpenSpec/Serena integration, and portable Compose modules. Full framework profiles are deferred until needed.
+5. Prepare deployment: private infrastructure plan, backup/restore validation, and separate authorization before live rollout.
+
+The plan proposes explicit snapshot expiry, deletion/cache handling, and a paid-call reconciliation gate after restoring budget state. These are implementation details for review; no running behavior changes in this PR.
 
 Keep current working setups until replacements pass their checks. No bulk tool removal, service shutdown, repository rename, or organization-map ownership change belongs to this design-only PR.
 
