@@ -140,7 +140,24 @@ Scale effort to uncertainty and consequence. Routine edits need a quick capabili
 
 **Conventions before invention:** preserve the repository's established, supported structure and use the relevant framework's documented defaults and supported extension points. For a new project, inspect the official generator/reference layout before proposing folders. Distinguish required paths, recommended conventions and illustrative examples. Do not add a generic layer, package, helper hierarchy or repository-wide restructure solely to match the agent's preferred architecture. A departure needs a concrete unmet requirement, version-specific evidence, the smallest alternative and a migration/maintenance explanation. Existing deviations are not permission for unrelated cleanup; surface conflicts with current framework requirements for a focused decision.
 
-For example, [Bun workspaces](https://bun.sh/docs/pm/workspaces) accepts configured workspace paths and illustrates `packages/` as a convention; it does not require an `apps/` plus `packages/` split. [Turborepo's layout guidance](https://turborepo.dev/docs/crafting-your-repository/structuring-a-repository) supplies that useful convention, while [Rails' getting-started guide](https://guides.rubyonrails.org/getting_started.html) explains a framework-generated application layout. These are different strengths of evidence, not a universal directory rule. The workflow is repository agnostic; exact paths remain local.
+**Follow conventions at each level:** use the conventions of the tool that owns each boundary. Compose workspace, application and package conventions rather than imposing one internal layout everywhere. A clean repository is predictable to someone familiar with its stack; applications and libraries do not need identical folder trees. Within each application, follow existing feature patterns and supported framework extension points, adding custom structure only for a demonstrated need.
+
+Illustrative Bun/SvelteKit example, not a required repository layout:
+
+```text
+repo/
+  package.json             # Bun workspace membership and dependencies
+  apps/web/                # illustrative workspace location
+    package.json           # application dependencies and commands
+    src/routes/            # SvelteKit routing convention
+    src/lib/               # application library code, when needed
+    src/app.html           # SvelteKit page template
+    static/                # static assets, when needed
+  packages/shared/         # only when a genuinely shared package is needed
+    package.json           # that package's own boundary and tooling
+```
+
+[Bun workspaces](https://bun.sh/docs/pm/workspaces) connects configured packages; it does not require the illustrative `apps/` and `packages/` names or dictate the app's internals. Inside `apps/web`, follow [SvelteKit's project structure](https://svelte.dev/docs/kit/project-structure) for the version in use. A shared package follows its own tooling conventions, not the app's routing layout. This abbreviated example omits other generated/configuration files and does not authorize scaffolding empty directories or moving existing files. Check the installed version's official generator and documentation before applying it.
 
 Evaluate the guidance with a feature already covered by an installed library, an existing community solution with one small gap, an official framework layout and a justified exception. Success is a supported reuse or deviation decision without unnecessary code, packages or restructuring—not a quota of searches or dependencies adopted.
 
