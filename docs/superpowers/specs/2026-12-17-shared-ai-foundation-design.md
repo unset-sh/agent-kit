@@ -12,14 +12,16 @@ This proposal does not install tools, provision a VM, send repository content to
 
 ## Naming
 
-Recommended name: **agent-workspace**. It describes the shared environment for context, tools, instructions, and eventual background work without implying a particular AI client.
+The harness needs a distinctive name; the repository slug can follow after selection. These are brainstorming candidates, not checked for naming or trademark availability.
 
-| Candidate | Strength | Trade-off |
+| Candidate | Why it fits | Character |
 | --- | --- | --- |
-| agent-workspace | Clear scope, accommodates future workers | Could be mistaken for a single checkout; README must explain |
-| agent-foundation | Emphasizes reusable rules and infrastructure | More abstract |
-| ai-workbench | Approachable and broader than autonomous agents | Suggests experimentation more than shared infrastructure |
-| agent-kit | Familiar; no migration | Understates services and runtime responsibilities |
+| **Loom** (recommended) | Brings sources, context, and tools together | Calm and memorable |
+| **Relay** | Carries context and work between clients and agents | Clear and collaborative |
+| **Atelier** | A shared workshop for building things | A light French touch |
+| **Rig** | Equipment that supports the work; a subtle skydiving connection | Short and practical |
+
+These replace the earlier functional suggestions such as agent-workspace; Alex clarified that the goal is a name for the harness itself.
 
 Naming is pending Alex's choice. Continue using agent-kit in paths and references. A later rename must update consumers, sync sources, workflow references, documentation, and the organization map; do not rely solely on GitHub redirects.
 
