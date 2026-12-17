@@ -36,11 +36,11 @@ This follows the existing architecture principles: clear responsibilities (secti
 | Each consuming repo | Local instructions, specs, maintained docs, decisions, source inclusion manifest and integration branch |
 | tooling | Reusable CI/build automation and checks; not a second AI configuration source |
 | .github | Organization map and community defaults |
-| Existing deployment owner | VM provisioning, private runtime configuration, backup operations and service lifecycle |
+| Existing private infrastructure repos | OpenTofu VM provisioning and Ansible host configuration, private environment composition, secrets, backups, and service lifecycle |
 
-The proposed executable service ownership expands agent-kit's current text-only distribution policy. Approval of this design must explicitly accept that expansion before implementation. Keep the small installed instructions bundle separate from server code: adopting shared rules must not install or start services. Do not move infrastructure ownership to archived deployment or create a new infrastructure repository as part of this proposal.
+Alex accepted the recommendation that Foregoer service code, adapters, and evaluation tools belong in the existing agent-kit repository. This expands the current text-only scope as a design decision; the shipped policy and distribution checks must be updated explicitly in the later implementation PR, not bypassed. Keep the small installed instructions bundle separate from server code: adopting shared rules must not install or start services. Do not move infrastructure ownership to archived deployment or create a new infrastructure repository as part of this proposal.
 
-Existing rules about notes, dependency age, approvals, old repositories, and client-specific paths need reconciliation during the later rules redesign. This document does not silently supersede them. Preserve historical decisions and mark superseded ones explicitly.
+Limit the initial rules reconciliation to conflicts affecting the pilot: ownership, instruction precedence, local versus shared files, dependency policy, and permissions. A complete rewrite of every skill is not a prerequisite. Other rules about notes, old repositories, and client-specific paths can be reconciled incrementally. This document does not silently supersede them. Preserve historical decisions and mark superseded ones explicitly.
 
 ## Target runtime
 
@@ -65,7 +65,78 @@ This is a proposed process/network view. Clients retain their own local editing 
 
 Start with the API, indexer, and PostgreSQL as independently managed services on one VM. They can share a codebase and release. No separate message broker is needed initially: PostgreSQL can record bounded, retryable indexing jobs. The builder chooses the precise service packaging and API framework during planning, following existing homelab conventions.
 
-Suggested capacity, not measured requirements: 4 vCPU, 8 GB RAM, and 60–100 GB expandable SSD, no GPU. Validate free host capacity before provisioning. Start one indexing job at a time, cap memory/CPU, and prioritize interactive queries. Connect to existing Langfuse; do not relocate it or DeepWiki.
+Suggested capacity, not measured requirements: 4 vCPU, 8 GB RAM, and 60–100 GB expandable SSD, no GPU. Validate free host capacity before provisioning. Start one indexing job at a time, cap memory/CPU, and prioritize interactive queries. Connect to the existing Langfuse deployment once its restart and health check are separately authorized; its VM was stopped at the 2026-12-17 inspection. Do not relocate it or DeepWiki.
+
+## Portable Compose foundation
+
+Alex requested a clear Docker Compose foundation reusable beyond Foregoer. Interpret this as a common deployment structure and operating contract for containerized services, with explicit service-specific requirements. It is not a promise that arbitrary software can run unchanged, nor a new generic orchestration platform. Only this Markdown layout is proposed; no Compose files or provisioning configuration are created by this PR.
+
+Separate three responsibilities:
+
+1. **Host foundation:** the existing private OpenTofu/Ansible repositories provision the VM and manage Docker Engine/Compose, storage, host access, firewall, monitoring, backup scheduling, and boot behavior.
+2. **Portable service definitions:** the owning application repo supplies reviewed Compose modules, nonsecret configuration, image pins, health checks, and persistence requirements. Foregoer owns its API, indexer, and pgvector modules in agent-kit.
+3. **Environment assembly:** private infrastructure configuration selects a pinned application release, combines its modules, supplies local limits and endpoint settings, and references host-managed secret files. There is one owner for the effective deployed configuration.
+
+Illustrative source layout in agent-kit:
+
+```text
+deploy/
+  README.md                       # operating contract and compatibility requirements
+  services/
+    context/compose.yaml          # API and indexer, same release
+    postgres/compose.yaml         # Foregoer database with pgvector
+  environments/
+    example/compose.yaml          # portable documented assembly; no lab addresses
+    example/settings.env.example  # names and safe examples, never credentials
+  checks/                         # later composition and lifecycle checks
+```
+
+Illustrative host layout, to be managed by Ansible:
+
+```text
+/opt/foregoer/releases/<revision>/ # immutable deployment assets
+/opt/foregoer/current             # selected release reference
+/etc/foregoer/                    # private environment assembly and settings
+/etc/foregoer/secrets/            # restricted files; outside Git
+/var/lib/foregoer/                # designated persistent-data mount/volume location
+/var/cache/foregoer/              # disposable fetched sources and indexing cache
+```
+
+These paths are proposed conventions. Use an explicit Compose project name and persistent storage identities that do not change with the release directory. A release switch must never create a fresh unnamed database accidentally. PostgreSQL data placement and volume permissions must match the chosen image; do not force a generic UID or mount path onto every service.
+
+Use Compose `include` for explicit service modules, with at most one clearly named environment override per module initially. Included files resolve paths from their own project directories; overrides are merged within that module. Declare project-level networks/volumes/secrets once and validate the full assembled model. Do not build a long stack of hidden override files or fetch unpinned remote Compose definitions at deployment time. Existing Unset staging already follows a comparable service/environment pattern. Docker documents this path behavior in [Compose include](https://docs.docker.com/compose/how-tos/multiple-compose-files/include/).
+
+The common operating contract covers:
+
+- Pinned images and a tested minimum Compose version; no dependency on a specific developer checkout path, subnet, GPU, or public domain in portable modules.
+- Per-service health checks, resource limits, restart policies, log rotation, and documented writable paths. Read-only filesystems and reduced privileges where the selected images support them; documented exceptions where they do not.
+- Explicit ingress and egress. PostgreSQL stays on the private application network without host port exposure. Only services needing provider/Git access receive a deliberate outbound route. Docker network separation is not a domain allowlist; the later plan must identify any actual egress enforcement.
+- File-mounted secrets where supported; documented environment-based exceptions. Compose secrets do not replace a host secret store or encrypt local files automatically. Do not print rendered secret-bearing configurations into CI logs. See [Compose secrets](https://docs.docker.com/reference/compose-file/secrets/).
+- Separate installation, migration, startup, health verification, backup, restore, and removal steps. Health-based startup ordering does not replace application retries or migration compatibility checks.
+- A rollback recipe covering both images and schema compatibility. Rolling back an image does not undo a database migration. No routine deployment uses volume deletion as a reset.
+- A restart/boot test and restore test before an unattended rollout. Optional maintenance profiles may expose backup or evaluation commands; future arbitrary agent jobs are not a privileged Compose profile on this VM.
+
+Treat Foregoer and existing Langfuse as separate Compose projects and lifecycles. Share documented endpoints, not database volumes, private networks, or all credentials. Reuse the foundation conventions for other services later, after a second real use validates the shared pattern. Do not refactor existing product deployments or the whole homelab in this pilot.
+
+## Homelab inspection and placement proposal
+
+Read-only inspection on 2026-12-17 used Proxmox cluster node/guest inventory and per-node storage status over existing verified SSH access. No guest was started, stopped, created, resized, or modified. Private addresses and raw inventory are intentionally omitted from this public design.
+
+| Node | Reported total RAM | Reported RAM in use | Available local-lvm storage | Observation |
+| --- | --- | --- | --- | --- |
+| pve-01 | about 125.5 GiB | about 16.2 GiB | about 525.6 GiB | Candidate, but also hosts stopped AI workloads |
+| pve-02 | about 125.5 GiB | about 49.7 GiB | about 561.6 GiB | More active application/CI workloads; existing Langfuse is here |
+| pve-03 | about 125.5 GiB | about 18.9 GiB | about 589.0 GiB | Preferred candidate for the small dedicated context VM |
+
+These are instantaneous reported values, not reserved capacity, sustained-load measurements, or a storage performance test. All three nodes reported 24 logical CPUs. core-01 was offline; core-02 has substantially less memory. Langfuse and the three LLM guests were stopped. The old Langfuse health record therefore cannot establish current service health. Do not repurpose those guests or infer their data is disposable.
+
+Recommendation, not selected placement: a new CPU-only Foregoer VM on pve-03, initially 4 vCPU, 8 GiB RAM, and an expandable 80 GiB disk on local-lvm. Recheck capacity against configured reservations and planned guest restarts, storage health, backup capacity, and maintenance requirements before choosing a VM ID, network, OS template, or allocating resources. Retain pve-01 as an alternative. Local storage does not imply live migration or HA.
+
+Existing local infrastructure documentation identifies OpenTofu as the VM provisioning owner and Ansible as the configuration/deployment owner. The separate Docker repo is documented as a readable deployment mirror, not the authoritative deployment mechanism. Use this division: Ansible consumes a pinned Foregoer release and owns the private assembly; avoid manually maintained duplicate service definitions in multiple repos.
+
+The inspected infrastructure README also records local unbacked-up OpenTofu state and ignored provider lockfiles. Confirm whether these records remain current and define state backup plus committed provider locks for the new stack before any apply; do not perform a broad infrastructure cleanup as part of the design. A PBS storage endpoint was active, but actual job coverage, retention, and restore capability were not verified.
+
+The exact authentication/ingress choice, current authoritative infrastructure checkout, private Ansible role path, VM placement, and backup schedule remain deployment-plan decisions. The inspection found existing conventions, not proof that every local checkout is current. Private infrastructure evidence should stay in the private operational record.
 
 ## Shared client behavior
 
@@ -87,7 +158,7 @@ When service access is unavailable, clients continue with local files, OpenSpec,
 
 ## Knowledge and source authority
 
-Git remains the source of truth; the database is a rebuildable retrieval index. Index initially:
+Git remains the source of truth; the database is a rebuildable retrieval index. The agreed pilot uses only explicitly approved public documents from unset, plus shared guidance from agent-kit and .github. Source membership is a reviewed allowlist, not every file in a public repo. Other repos follow after evaluation. Index initially:
 
 - Current shared rules and organization map.
 - Maintained repository documentation and accepted decisions.
@@ -96,7 +167,7 @@ Git remains the source of truth; the database is a rebuildable retrieval index. 
 
 Use Context7 and framework documentation services on demand before mirroring entire external sites. Do not automatically ingest chat history, secrets, generated build files, dependency directories, raw user data, or AI summaries as authoritative knowledge. Start without semantic indexing of all source code; measure the added value beyond Serena and exact search first.
 
-Track document states separately: current, proposed, historical, and superseded. Normal guidance queries prefer current accepted sources; proposals are available only when requested or tied to the current change. Historical relevance does not confer authority. Conflicts between accepted intent and actual code are surfaced, not resolved by similarity score.
+Source manifests and reviewed document metadata identify authority and supersession; the indexer must not infer acceptance from wording, similarity, or modification dates. Unclassified documents stay excluded from current guidance until reviewed. Track document states separately: current, proposed, historical, and superseded. Normal guidance queries prefer current accepted sources; proposals are available only when requested or tied to the current change. Historical relevance does not confer authority. Conflicts between accepted intent and actual code are surfaced, not resolved by similarity score.
 
 Each chunk retains repo, source ID/path, revision, heading/line range, content hash, source status, access scope, external-processing policy, and indexing time. Chunk Markdown by meaningful headings, preserving enough parent context. Exact sizes and overlap are benchmark choices, not fixed architecture requirements.
 
@@ -110,7 +181,7 @@ Use PostgreSQL full-text retrieval and pgvector similarity, fuse their candidate
 
 Hosted embeddings are behind one narrow adapter. Pin model identifier, provider route where available, dimensions, preprocessing, and query/document conventions. Respect the selected model's token limits. Cache by content hash and embedding configuration; batch changed passages only. Bound spend, retries, and concurrency. Never silently mix vectors from different models, even if dimensions match.
 
-Compare low-cost OpenRouter candidates and NVIDIA-hosted evaluation endpoints using the same dataset. NVIDIA's free developer access is described as prototyping access; do not assume permanent free service. Provider/model, monthly cap, and permissible source classes remain review decisions. No private text is sent during design.
+Compare low-cost OpenRouter candidates and NVIDIA-hosted evaluation endpoints using the same dataset. NVIDIA's free developer access is described as prototyping access; do not assume permanent free service. Alex accepted a $5 USD total pilot budget and comparison of two inexpensive OpenRouter embedding candidates, with NVIDIA optional for evaluation. Final model and provider route remain to be selected after checking current terms. An ongoing monthly cap will be chosen from measured pilot usage. Only approved public documents and public-safe queries may be sent; no private text is sent during design or the pilot. Stop new billable requests before the limit using conservative reservations; report uncertainty where provider billing is delayed.
 
 Hosted embedding requests contain passage or query text. A private database does not make embedding computation private. Source manifests must distinguish content approved for external processing from local-only content; local-only documents remain searchable with full-text search until an approved local embedding option exists. Prevent disallowed source text from reaching external rerankers or evaluators as well. Deployment requires checking the selected provider's retention and routing terms.
 
@@ -154,11 +225,11 @@ Client-specific task profiles expose only relevant tools. A client that cannot a
 
 ## Langfuse and evaluation
 
-Instrument the shared context service and indexer first. This provides comparable measurements regardless of client. Full Codex/Claude/Cursor conversation tracing, hidden model reasoning, and complete session cost accounting are outside initial scope.
+Capture the search baseline and instrument the shared context service and indexer from the first pilot, not after retrieval has already been evaluated. This provides comparable measurements regardless of client. Full Codex/Claude/Cursor conversation tracing, hidden model reasoning, and complete session cost accounting are outside initial scope.
 
 Create an initial versioned set of about 20 realistic questions with expected source references and acceptable outcomes, including stale decisions, repo boundaries, exact symbols, proposals, and unavailable/restricted sources. Store test definitions in Git; publish experiment runs to Langfuse. Compare fixed corpus snapshots and record model/configuration versions.
 
-Measure correct-source retrieval, citation support, obsolete-source errors, retrieval latency, returned context size, embedding usage/cost where available, and human corrections. Use deterministic checks and human review first; model judges are optional and must not be treated as ground truth. Log source IDs, revisions, timings, configuration IDs, and scores by default. Raw prompts, source passages, and answers are opt-in with an explicit retention policy; do not record hidden reasoning or secrets.
+Measure correct-source retrieval, citation support, obsolete-source errors, retrieval latency, returned context size, embedding usage/cost where available, and human corrections. Use deterministic checks and human review first; model judges are optional and must not be treated as ground truth. Log source IDs, revisions, timings, configuration IDs, and scores by default. Alex accepted 30-day trace retention, raw conversation logging off, and keeping benchmark definitions and useful comparison results in Git. Raw prompts, source passages, and answers require a separate opt-in; do not record hidden reasoning or secrets.
 
 Proposed pilot gates: every access/deletion isolation case passes; every returned citation resolves to the recorded snapshot; hybrid retrieval matches or improves correct-source retrieval over the text-search baseline on the reviewed dataset. Record latency/cost before setting performance targets. No claim of general improvement from a tiny benchmark. Require representative task walkthroughs in each client, not just API tests.
 
@@ -166,7 +237,7 @@ Langfuse failure must not block context retrieval. Bound telemetry queues and re
 
 ## Operations and future agents
 
-Private network access plus authenticated, revocable client identities; network location alone is not authorization. The API enforces repository scopes, and clients have no direct database or embedding-provider credentials. Indexing uses a separate read-only source identity; administration uses a separate operational identity. Choose the exact existing homelab identity mechanism in the deployment plan.
+Initial access is Alex across the three clients; team onboarding is deferred. Private network access plus authenticated, revocable client identities; network location alone is not authorization. The API enforces repository scopes, and clients have no direct database or embedding-provider credentials. Indexing uses a separate read-only source identity; administration uses a separate operational identity. Choose the exact existing homelab identity mechanism in the deployment plan.
 
 Persist PostgreSQL on a dedicated volume. Back up source manifests, access configuration, and database state using existing homelab practices; keep credentials in the existing secret-management mechanism. Before rollout, test restore and full rebuild, document retention and recovery objectives, and verify deletion from active indexes and eventual backup expiry. Indexing source documents must never execute repository scripts or follow paths outside approved source roots.
 
@@ -178,19 +249,21 @@ The later worker design must cover scheduling, cancellation, cleanup, artifact r
 
 Agreed direction: Foregoer as the harness name, shared foundation, three clients, Serena/OpenSpec/pgvector, Langfuse measurement, hosted embeddings preferred, shared tools first and workers later.
 
-Still to approve before the affected implementation step:
+Accepted pilot decisions: public-documents/public-safe-query scope; selected unset documentation plus shared agent-kit/.github guidance; a $5 USD total pilot budget; two low-cost OpenRouter candidates with NVIDIA optional; 30-day trace retention and no raw conversation logging; Alex-only initial access; service code in agent-kit with the distributed rules bundle kept small; bounded rules reconciliation. No implementation is authorized yet.
 
-- Explicit expansion beyond today's text-only kit policy. A repository rename is a separate future action, not required to review this design.
-- Embedding provider/model, spending cap, source classes allowed off-host, and telemetry retention.
-- VM placement/capacity, deployment owner/path, authentication mechanism, backup retention/recovery objectives.
+Still to decide before the affected implementation step:
+
+- Exact embedding models/provider routes after current availability and data-handling review; ongoing spend cap after the pilot.
+- Host placement and capacity reservation, private deployment source/path, ingress/authentication mechanism, VM identity/network, and backup retention/recovery objectives. pve-03 is a recommendation, not an allocation.
+- Separate authorization to restart and verify existing Langfuse for experiments; it was stopped during inspection.
 
 These do not prevent reviewing the architecture or preparing a bounded pilot plan. The builder may choose ordinary module layout, chunk sizes, polling interval, query limits, and service packaging, documenting the choices and validating them against existing conventions.
 
 Proposed sequence after design approval:
 
 1. Reconcile shared rules and client adapters; capture a source-search baseline.
-2. Pilot approved documents with PostgreSQL hybrid retrieval and provider comparisons; no production data.
-3. Add Langfuse experiments and verify all three clients against the same tasks.
+2. Pilot approved public documents with PostgreSQL hybrid retrieval and provider comparisons, with Langfuse measurement from the start; no private or production data.
+3. Compare experiment results and verify all three clients against the same tasks.
 4. Roll out reviewed per-repo manifests, pinned kit updates, and OpenSpec conventions gradually.
 5. Review results and costs before adding reranking, broad code embeddings, or background workers.
 
