@@ -134,9 +134,52 @@ Recommendation, not selected placement: a new CPU-only Foregoer VM on pve-03, in
 
 Existing local infrastructure documentation identifies OpenTofu as the VM provisioning owner and Ansible as the configuration/deployment owner. The separate Docker repo is documented as a readable deployment mirror, not the authoritative deployment mechanism. Use this division: Ansible consumes a pinned Foregoer release and owns the private assembly; avoid manually maintained duplicate service definitions in multiple repos.
 
-The inspected infrastructure README also records local unbacked-up OpenTofu state and ignored provider lockfiles. Confirm whether these records remain current and define state backup plus committed provider locks for the new stack before any apply; do not perform a broad infrastructure cleanup as part of the design. A PBS storage endpoint was active, but actual job coverage, retention, and restore capability were not verified.
+The inspected infrastructure README also records local unbacked-up OpenTofu state and ignored provider lockfiles. Confirm whether these records remain current and define state backup plus committed provider locks for the new stack before any apply; do not perform a broad infrastructure cleanup as part of the design. Follow-up read-only checks confirmed an enabled all-guest nightly PBS job at 02:00 host time with retention of 7 daily, 4 weekly, and 3 monthly snapshots. Restore capability remains untested.
 
 The exact authentication/ingress choice, current authoritative infrastructure checkout, private Ansible role path, VM placement, and backup schedule remain deployment-plan decisions. The inspection found existing conventions, not proof that every local checkout is current. Private infrastructure evidence should stay in the private operational record.
+
+## Placement check and next planning steps
+
+Read-only follow-up at approximately 00:39 America/Toronto on 2026-12-17:
+
+- pve-03 has 62 GiB of configured guest memory including stopped llm-03; Foregoer would bring this to 70 GiB against approximately 125.5 GiB physical RAM. These are configured maxima, not dedicated host reservations.
+- Configured guest CPUs total 26 including the stopped guest, rising to 30 with Foregoer, against 24 logical host CPUs. This is CPU overcommit, not dedicated capacity; keep indexing concurrency at one and assess contention under representative load.
+- The local thin pool is about 848.7 GiB, with approximately 644 GiB provisioned to existing virtual disks. Adding 80 GiB brings provisioning to approximately 724 GiB. Actual usage is 30.6%; metadata usage is 19.4%. Capacity arithmetic is not a storage-health or performance test.
+- The latest five pve-03 backup tasks completed OK. Its six guests and existing Langfuse have snapshots from December 16; the newest snapshots marked verification OK are from December 13. No failed verification states appeared among the inspected snapshots. December 17's scheduled backup had not yet run.
+- Existing Swarm guest 703 excludes its second disk; guest 706 excludes its main disk. Successful guest backup tasks do not prove every disk is protected. Leave these configurations untouched; explicitly include Foregoer's persistent-data disk in its future backup configuration.
+
+pve-03 remains the recommended candidate. No resources are reserved and no restore was attempted. A new VM would fall under the current all-guest backup selection, but actual disk inclusion and its first completed backup must be checked after authorized provisioning. Plan a database-consistent backup and isolated restore exercise; PBS verification alone does not demonstrate application recovery.
+
+The same Compose foundation would support two independent deployments:
+
+```text
+Private infrastructure configuration
+  hosts/foregoer-01/       # proposed VM on pve-03
+    compose.yaml          # selects pinned Foregoer modules
+    settings.env          # nonsecret environment values
+    secrets/              # provisioned privately, never Git
+  hosts/langfuse/          # existing VM, stays separate
+    compose.yaml          # selects pinned Langfuse stack
+    settings.env
+    secrets/
+
+Foregoer project                 Langfuse project
+  context API + indexer           web + worker
+  PostgreSQL + pgvector           PostgreSQL + ClickHouse + Redis + object storage
+  own networks and volumes        own networks and volumes
+             -- authenticated trace API -->
+```
+
+This is a design sketch, not files to deploy. Both use the same release/configuration/data separation, checks, backup conventions, and Ansible deployment contract. They do not share databases or require a combined Compose file. Existing Langfuse paths and volumes are preserved; this illustration does not authorize migrating its deployment.
+
+Concrete plan before deployment:
+
+1. Review the design and select pve-03 placement; keep provisioning unauthorized until separately requested.
+2. Identify the authoritative private OpenTofu/Ansible checkout and define a new VM stack, backed-up state, provider locks, and stable data-volume identity in the implementation plan.
+3. Specify the Compose contract: pinned modules, one environment assembly, explicit project names, private secrets, resource limits, health checks, and separate migrations. Validate first with Foregoer; use existing Langfuse as the second design example without refactoring it.
+4. Settle ingress/authentication, approved embedding models/routes, and recovery objectives. Proposed pilot recovery objectives for review: at most 24 hours of lost index state and recovery within one working day, verified by a restore/rebuild exercise; these are targets, not demonstrated capabilities.
+5. Prepare the bounded implementation sequence: source baseline and client adapters, context API/indexer/database, Langfuse measurement, three-client tests, then deployment/restore checks. Each stage gets reviewable changes; no full homelab rewrite.
+6. Provision or restart services only after implementation and deployment are authorized. Recheck reservations and backup coverage at that time.
 
 ## Shared client behavior
 
