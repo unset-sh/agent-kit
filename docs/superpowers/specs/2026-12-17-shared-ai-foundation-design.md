@@ -123,6 +123,28 @@ Tool selection is one short shared reference: native exact/path search for names
 
 Compare existing guidance, the selected Ponytail foundation alone, and Ponytail plus the thin Undercar extensions on matched tasks. Hold model/client/tools/retrieval constant. Measure correctness, corrections, unrelated edits, context volume and unproductive calls; fewer lines alone is not improvement. Include small edits, cross-package bugs, zero-finding reviews, stale context, outages and handoffs. Use two differently configured repository fixtures and verify each client's actual discovery and duplicate-loading behavior. Remove extensions that add no demonstrated value. Inspect existing investigation/handoff procedures before writing new text; preserve provenance for anything reused.
 
+### Simplification within Investigation
+
+Use this optional flow when reviewing unnecessary complexity, not for every edit. Work in bounded batches of related helpers or one complete behavior, with an individual disposition for every item in the agreed scope:
+
+1. Understand why it exists and what behavior must remain true, using Ponytail's affected-scope guidance.
+2. Check existing stack capabilities against official documentation or source for the installed version. Distinguish documented support from runtime verification.
+3. Separate reusable mechanics from intentional application policy. Recommend **keep, simplify, replace or remove**, stating evidence and behavior differences. Keeping a small necessary helper is a successful outcome.
+4. Consolidate the batch into the single decision record: settled choices, pending questions, unverified assumptions and remaining scope. Ask about consequential choices outside existing authorization, not every helper.
+
+Ponytail owns subsequent implementation and review. Investigation does not duplicate its reuse ladder, coding checklist or review procedure. Review-only authorization remains review-only; accepted recommendations do not authorize implementation. Do not impose deletion targets, a whole-codebase audit or a new abstraction merely to simplify a few helpers.
+
+### Single decision record and continuity
+
+Use one authoritative record for the task, following the repository's existing document or OpenSpec conventions. Extend an existing artifact where suitable; no mandatory filename, location, database or second planning system. The implementation plan and handoff link to it rather than repeating its entries. A compact table is sufficient:
+
+| Item | Current purpose | Recommendation | Behavior difference | Evidence/version | Decision status | Verification needed/result |
+| --- | --- | --- | --- | --- | --- | --- |
+
+Keep **proposed, accepted, implemented and verified** distinct; retain deferred or rejected outcomes and their reasons. Acceptance records the choice, implementation records the relevant revision, and verification records the actual check/result and tested revision. A documentation/source review is not runtime verification. Preserve changed decisions through the repository's history or supersession convention rather than silently presenting old choices as current.
+
+Resume/handoff preserves only the goal and authorized scope, checkout/revision and unfinished changes, links to decisions and evidence, outstanding checks/blockers, and the next authorized action. On resume, compare that record with current instructions, checkout/diff and source revisions. Refresh affected evidence when state changed; do not reopen settled decisions without new evidence or instructions. Old passing checks do not prove a changed checkout, and a handoff cannot grant new permission. A concise final reply is enough for completed work; no formal handoff file is required.
+
 ## Repository structure
 
 Alex accepted a small Bun workspace after reviewing established repository conventions. Use `apps/*` for executable entry points and `packages/*` only for code actually shared between them. Bun workspaces are sufficient initially; do not add Turborepo or another build orchestrator without a measured need.
