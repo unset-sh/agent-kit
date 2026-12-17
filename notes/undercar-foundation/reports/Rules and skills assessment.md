@@ -8,6 +8,10 @@ Reviewed agent-kit rules, both entry templates, all shared SKILL.md entrypoints,
 
 The full vendor bodies and every specialist were not individually audited. Group-level recommendations below do not authorize removing individual entries. Before migration, verify each exact path, source hash, references, license and usage. Local runtime/state/credentials were not inspected. This is static assessment, not measured evidence of improved agent behavior.
 
+## Direction confirmed after assessment
+
+Alex clarified that Undercar's shared skills should teach a general, efficient workflow rather than carry hardcoded repository rules. Read the current design's contract and four core-skill outlines as the target. In the dispositions below, keeping a policy's intent does not mean copying repository-specific branches, commands, credential exceptions or release procedures into every consumer. Preserve those at their authoritative owner and teach agents to discover them. This clarification does not modify existing guidance or grant implementation authority.
+
 ## Shared rule and skill disposition
 
 | Existing source | Proposed disposition | Preserve or change |

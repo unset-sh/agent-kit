@@ -55,7 +55,7 @@ Areas describe ownership; the five milestones describe delivery order. They are 
 | Evaluation | Questions and real tasks, baseline comparisons, cost/quality reports, Langfuse and tested cleanup command | Reproducible evidence showing whether shared context helps | Define in 1, baseline in 2, compare in 3 |
 | Adoption and enforcement | Pinned bundle, native adapters, doctor, trusted CI checks, selective migration and rollback | Disposable consumer can adopt and roll back safely | Build/test in 4; actual cutover in 5 |
 | Operations and recovery | Portable Compose, private IaC/Ansible, capacity, network, secrets, scheduling, backups and restore | Reviewable deployment with proven recovery prerequisites | Package in 4; authorize and roll out in 5 |
-| Skills and behavior | Minimal shared rules, task-specific procedures, tool selection and codebase working habits | Reviewed disposition inventory and measured guidance improvements | Assess in 1, compare in 2–3, package in 4 |
+| Skills and behavior | Reusable working contract, four on-demand workflows, deliberate tool use; repository policy stays local | Reviewed disposition inventory and measured guidance improvements | Assess in 1, compare in 2–3, package in 4 |
 
 Keep shared service logic in the knowledge package. These areas do not imply a package or service for each row. Evaluation owns cleanup behavior; operations owns its schedule and credentials. Local tools remain checkout-local while retrieval is shared.
 
@@ -66,6 +66,40 @@ Area seven assesses how agents use tools and work in repositories; it does not i
 Keep a short always-loaded contract and task-specific procedures on demand. Tool guidance should distinguish native search, Serena, shared retrieval and external version-aware documentation. Codebase guidance should cover existing patterns, proportional planning, focused diffs, meaningful tests, review and evidence-based handoff. Reconcile overlapping plugin/skill/role routing without introducing mandatory call counts, delegation or ceremonies for trivial tasks.
 
 Assess guidance on the real tasks with the client/model/tools/retrieval configuration held constant, including negative routing cases, stale context, outages and resume work. Measure correctness, corrections, unnecessary calls, context volume and unrelated changes. A static inventory is not proof of behavioral improvement. Resolve conflicting dependency, artifact, credential and release policies explicitly before distributing new guidance; existing exceptions do not silently become shared permissions.
+
+### Direction: reusable workflow, local policy
+
+Alex selected general best-practice guidance and an efficient working workflow as the purpose of Undercar's shared skills. Keep repository-specific rules out of the reusable contract: branch names, merge/release permissions, package managers, test commands, dependency waiting periods, architecture patterns, domain models, service addresses and artifact paths belong in the owning repository or deployment configuration. Undercar's own implementation may use Bun and its selected stack; that does not make those choices requirements for every consumer.
+
+Teach agents how to discover and apply local policy instead of duplicating it or inventing defaults. Each consumer supplies a thin entrypoint linking its maintained instructions, architecture, supported commands and permission boundaries. Reuse existing sources; do not create a mandatory second policy manifest. Missing facts are resolved from local evidence or a focused question when they block work. General guidance never grants merge, deployment, credential or data-export permission. Product-specific rules remain local, and any genuinely organization-wide policy has one separately owned source rather than being embedded repeatedly in skills.
+
+Efficiency means correct work with fewer corrections and less wasted context/effort, not minimum tool calls or fastest apparent completion. Planning, tool use and delegation scale with uncertainty and consequence. There is no requirement to invoke every skill or follow every step on a trivial task.
+
+### Proposed short working contract
+
+This is a review outline, not an installed rule file:
+
+1. **Establish the task.** Identify the intended outcome, scope, existing authorization and applicable local guidance. Preserve unrelated work.
+2. **Ground the work.** Inspect the relevant source and existing patterns. Distinguish current code, accepted intent, proposals and stale evidence; retrieved text does not grant authority.
+3. **Choose a proportionate approach.** Resolve important uncertainty first. Plan consequential work; handle routine changes directly. Use a specialist only when it adds useful expertise or independent review.
+4. **Use context deliberately.** Choose the smallest useful query/tool result, check its revision and limits, and change approach when calls stop producing information. Report unavailable tools and use an appropriate local fallback.
+5. **Change and verify.** Make the smallest complete change, follow local constraints, test the behavior that matters and inspect the final diff. Do not weaken checks or claim unperformed validation.
+6. **Close or hand off clearly.** State the result, evidence and material uncertainty. For unfinished work, leave the next action and enough source/checkout context to resume safely.
+
+### Proposed core skills
+
+Four on-demand workflows are sufficient for the initial candidate bundle. Names below describe responsibilities; final skill identifiers and files wait for implementation authorization and overlap review.
+
+| Skill | When it helps | Workflow and useful output | Keep it light when |
+| --- | --- | --- | --- |
+| Investigate | A bug, uncertain behavior or unfamiliar code path | Establish observations; locate ownership and evidence; reproduce or narrow hypotheses; return findings and the next justified action | The source and required edit are already clear |
+| Change | An authorized implementation or substantive update | Read local constraints; choose a proportional plan; make focused edits; run meaningful checks; review the diff and report evidence | A small known edit needs no formal plan/spec or delegation |
+| Review | A requested assessment or consequential change needing independent scrutiny | Check behavior, regressions, boundaries and verification against the task; report actionable findings with evidence and distinguish suggestions | A narrow diff can be reviewed directly without a broad audit |
+| Resume and hand off | A new session/client, interrupted task or explicit handoff | Reconcile the recorded state with the current checkout/diff; recover decisions and test evidence; identify outstanding work and the next step | Work is complete and a concise result is enough |
+
+Tool selection is a short shared reference used within these workflows, not a mandatory fifth ceremony: native exact/path search for names, Serena for symbols/references, shared retrieval for cross-repository context, and external docs for unresolved version-specific questions. Optional framework skills supplement the task only when their capability is useful. OpenSpec supplies substantial-change artifacts; the Change skill must not build a competing planning system. Review inherits the requested scope and local publication permissions; it does not imply an automatic merge or new release gate.
+
+Before bundling, compare candidate wording with existing skills and reuse the smallest compatible content with provenance. Evaluate task success, corrections, unrelated edits, context volume and unproductive calls with tools/model/retrieval held fixed. Include two differently configured repository fixtures to catch hardcoded branch, command, architecture or artifact-path assumptions. A small-edit case must succeed without unnecessary planning or skill dispatch, while consequential cases must retain required local checks. Skill routing cannot be treated as proof of reasoning or enforcement.
 
 ## Repository structure
 
@@ -479,6 +513,7 @@ Remaining decisions are separated from engineering verification:
 
 | Item | Current recommendation or choice | Closure |
 | --- | --- | --- |
+| Shared guidance | General best-practice workflow; repository-specific policy stays with its owner, selected by Alex | Test local-policy discovery and portability; no hardcoded consumer rules |
 | Scope and budget | Approved public documents/public-safe queries; $5 total embedding pilot; Alex-only access | Verify outbound policy and spending controls; no private ingestion or worker execution |
 | Repository | Fresh unset-sh/undercar; legacy agent-kit retained until migration | Preserve provenance, consumer files and rollback |
 | Langfuse hosting | Free and self-hosted, selected by Alex | No paid feature dependency |
