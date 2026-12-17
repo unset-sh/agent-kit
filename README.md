@@ -57,14 +57,11 @@ commit; their presence here does not update repositories that already hold an ol
 
 ## Human documentation
 
-The public source is [`docs/`](docs/); its export destination is `agent-kit/` in `unset-sh/docs`.
+The public documentation source is [`docs/`](docs/). The separate documentation website has been retired; these guides are read in the repository.
 Pages use the documentation site's source format and keep local links inside that exported tree.
 The docs are AGPL-3.0-only, like this repository, and `sync.mjs` never installs them.
 
-The documentation site discovers the section from `_index.md`. Agent-kit has no automatic documentation
-export caller yet. Export must preserve the source revision, page provenance and licence notices.
-Shared workflow implementations belong in `unset-sh/tooling` (org-0006); this change adds no publisher or
-credentials.
+The obsolete documentation-export caller has been removed. The regular CI workflow continues to validate rules, skills, sync and the distributed bundle. Historical export guidance and shared rules will be reassessed in the planned redesign.
 
 ## How a repository uses it
 
