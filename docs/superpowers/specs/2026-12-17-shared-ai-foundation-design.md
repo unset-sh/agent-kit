@@ -161,6 +161,33 @@ repo/
 
 Evaluate the guidance with a feature already covered by an installed library, an existing community solution with one small gap, an official framework layout and a justified exception. Success is a supported reuse or deviation decision without unnecessary code, packages or restructuring—not a quota of searches or dependencies adopted.
 
+### Documentation workflow
+
+Reuse the existing [documentation standard](../../../skills/org-documentation/standard.md), [templates](../../../skills/org-documentation/templates.md) and [architecture guidance](../../../skills/org-documentation/architecture.md). This is an on-demand workflow for feature work or a bounded review of accumulated changes, not another custom core skill, documentation service or competing style guide. The retired docs website is not reactivated by this design; pages stay with the repository that owns the behaviour, following its publication rules.
+
+Use the standard's two reader paths: **Learn and use** for users, and **Understand and contribute** for developers. Choose the Diátaxis format by the reader's need: tutorial for guided learning, how-to guide for a task, reference for precise supported behaviour, or explanation for mechanisms and reasons. Audiences and formats are separate choices; no feature needs every combination, and a page useful to both audiences should be linked rather than duplicated.
+
+Reusable prompt outline:
+
+> Compare the affected behaviour and existing documentation with current code and accepted decisions. Identify what users and developers need to understand, then make the smallest relevant documentation update using the existing standard and Diátaxis. Preserve correct material. Explain practical outcomes, important mechanisms and tradeoffs with a concrete example and a visual where useful. Distinguish implemented behaviour, proposals and unverified assumptions. Report the pages changed, checks performed and remaining gaps.
+
+| Trigger | Proportionate response |
+| --- | --- |
+| Documented behaviour, configuration or API changes | Correct the affected passage/reference alongside the change; do not defer known inaccuracies |
+| A meaningful new user or developer task appears | Extend or add a guide; use a tutorial only when guided learning is needed |
+| Architecture, responsibility or an important decision changes | Update the explanation and affected visuals; link the authoritative decision record without repeating its history |
+| Small changes collectively form a coherent capability | Review that bounded capability and consolidate the useful explanation |
+| Repeated questions or mistakes reveal confusion | Improve the relevant explanation or example |
+| A release or milestone approaches | Review documentation for that scope, including examples, visuals and links |
+
+No documentation change is a valid outcome when reader understanding is unaffected. Deferred new material gets a concrete scope and revisit trigger in existing task tracking, not a new documentation backlog system. Maintain explanations of how the system works now; decision records preserve why a consequential choice was made. Do not publish internal deliberations or private findings as user documentation.
+
+Write from the reader's goal in plain language. Give enough context to act or understand, then link to deeper detail. Developer explanations should connect what a component does, where it fits, why the approach was chosen and one concrete example; do not turn this into mandatory headings or a full design history.
+
+Choose visuals by the question: context/component diagrams for boundaries, sequence diagrams for interactions, state diagrams for transitions, flows/tables for choices and annotated screenshots for interface actions. Prefer editable Mermaid for small technical diagrams where the repository's renderer supports it; otherwise use its supported static format with editable source. Keep naming, arrow meanings and visual style consistent, include a takeaway caption and equivalent explanatory text, and do not rely on colour alone. A diagram is optional when a short paragraph is clearer.
+
+Keep visuals beside the explanation and review them when the depicted behaviour changes. Verify examples against the relevant version when feasible, check links and rendering, and disclose checks not performed. Automated checks can detect broken examples or references; they do not prove an explanation still matches the code. Evaluate this workflow with a small correction, a new task, a batch of related changes and an architecture change: the result should restore understanding without unnecessary pages or rewrites.
+
 ### Apply the reuse test to Undercar
 
 The [Basic Memory comparison](../../../notes/undercar-foundation/reports/Basic%20Memory%20comparison.md) reviews v1.1.0 source and selected current-main changes. Its existing Markdown, metadata, relationship and PostgreSQL/pgvector retrieval capabilities warrant evaluation before bespoke implementation. The recommendation is to evaluate reuse with thin integration; adoption is not selected and no runtime checks have run.
