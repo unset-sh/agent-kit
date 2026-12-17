@@ -12,16 +12,17 @@ This proposal does not install tools, provision a VM, send repository content to
 
 ## Naming
 
-The harness needs a distinctive name; the repository slug can follow after selection. These are brainstorming candidates, not checked for naming or trademark availability.
+Alex prefers a distinctive harness name in the direction of **Trendsetter**, rather than a functional repository name. Candidates below are not checked for naming or trademark availability; none is selected.
 
-| Candidate | Why it fits | Character |
-| --- | --- | --- |
-| **Loom** (recommended) | Brings sources, context, and tools together | Calm and memorable |
-| **Relay** | Carries context and work between clients and agents | Clear and collaborative |
-| **Atelier** | A shared workshop for building things | A light French touch |
-| **Rig** | Equipment that supports the work; a subtle skydiving connection | Short and practical |
+| Candidate | Why it fits |
+| --- | --- |
+| Trendsetter | Alex's example: establishes a direction and a standard |
+| Pacesetter | Sets the standard and keeps work moving; recommended candidate |
+| Pathfinder | Finds a route through code, sources, and context |
+| Trailblazer | Explores and moves work forward |
+| Wayfinder | A quieter, more exploratory tone |
+| Outrider | Scouts ahead; fits future background agents |
 
-These replace the earlier functional suggestions such as agent-workspace; Alex clarified that the goal is a name for the harness itself.
 
 Naming is pending Alex's choice. Continue using agent-kit in paths and references. A later rename must update consumers, sync sources, workflow references, documentation, and the organization map; do not rely solely on GitHub redirects.
 
