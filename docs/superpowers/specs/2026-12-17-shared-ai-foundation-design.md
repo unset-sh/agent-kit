@@ -572,6 +572,34 @@ Index the repo's declared integration branch, not an assumed main branch. Initia
 
 Branches and uncommitted files remain local initially. Results show their indexed commit so clients can compare against their checkout. Do not merge different branches into an unlabeled global index. Shared handoffs require committed/pushed change artifacts or an explicitly shared workspace; files existing on one machine are not automatically available on another.
 
+### Documentation as a retrieval source
+
+Maintained documentation is a primary source for the same retrieval service, not a second AI-authored knowledge base. The flow is **code/documentation change → review and merge → approved source snapshot → index refresh → cited retrieval**. The declared integration branch may contain unreleased work: preserve its availability label and applicable release rather than treating merge as release. Local unmerged work stays with the active checkout.
+
+Index approved canonical Markdown and references from the owning repository. Derive audience, Diátaxis purpose and capability from existing navigation/source configuration where possible; unknown values remain unknown. Each passage retains source repository/path, exact Git revision, heading/anchor, content hash, applicable product/library version, document state and freshness information. Source revision, supported software version and indexing time are separate facts. Prefer an immutable source citation; a rendered page URL is an additional convenience, not proof it shows that revision.
+
+Split by meaningful sections, retaining heading context and keeping examples with necessary prerequisites, warnings and outcomes. Index diagram captions/explanatory text and link the visual; image embeddings are deferred. For generated references or MDX/includes, evaluate a safe deterministic extraction with generator/input revision provenance. Never execute arbitrary repository scripts during ingestion or silently omit meaningful rendered content. Index one representation per source to avoid duplicate results from Markdown and rendered HTML.
+
+Use literal/full-text search plus pgvector semantic candidates, permission/version/state filters, rank fusion and bounded cited results. Audience and page purpose can guide selection but do not establish authority or exclude useful cross-audience evidence. Text-only retrieval remains the baseline and fallback; hybrid is adopted only after measured task benefit and authorized model use. Local and hosted embeddings retain the existing provider/data/budget boundaries. Re-embed changed content or incompatible embedding configurations; metadata/status changes must refresh even when vectors can be reused. Removed/revoked sources and superseded guidance follow existing deletion and eligibility rules across text, vectors and caches.
+
+Evaluate Basic Memory's existing PostgreSQL/pgvector, metadata and hybrid capabilities first, using the [fit-gap review](../../../notes/undercar-foundation/reports/Basic%20Memory%20comparison.md). Do not build a duplicate search engine. Verify version filtering, stable source citations, canonical-file preservation and atomic revision publication through its supported interfaces. Current code still needs Serena/native inspection before changes; conflicting code and documentation must be surfaced, not resolved by similarity scores.
+
+Add future acceptance cases to the existing retrieval evaluation: a paraphrased question finds the relevant guide; an exact configuration key finds reference; old/new release instructions stay distinct; an unreleased guide is not presented as available; a renamed/deleted page cannot produce a stale current citation; a failed refresh never labels mixed revisions as one snapshot. No tests or ingestion are executed by this design update.
+
+### Existing documentation tools to evaluate
+
+Capability review on December 17, 2026, using official documentation; no tool selected, installed or benchmarked. Preserve a consumer's suitable existing stack. Publication tooling remains repository-owned and independent of Undercar's shared retrieval.
+
+| Need | Existing option and fit |
+| --- | --- |
+| General documentation site | [Astro Starlight](https://starlight.astro.build/) supplies Markdown/MDX, navigation and documentation UI, with [Pagefind site search](https://starlight.astro.build/guides/site-search/). First candidate for a small new site; check content extraction and any versioning requirements before selection. |
+| Multiple maintained documentation releases | [Docusaurus](https://docusaurus.io/docs) provides a React/MDX site with [document versioning](https://docusaurus.io/docs/versioning). Compare when release-specific navigation is essential; do not introduce it merely to obtain search. |
+| Existing Python/documentation ecosystems | [MkDocs](https://www.mkdocs.org/) offers Markdown/YAML site generation; [Sphinx](https://www.sphinx-doc.org/en/master/) offers structured cross-references, multiple output formats and API documentation. Prefer these when already appropriate to the project. |
+| Prose and link checks | [Vale](https://vale.sh/) checks configured writing conventions; [Lychee](https://github.com/lycheeverse/lychee) checks links. Start with a small useful ruleset; neither establishes factual accuracy. Review external-link checking scope before sending private URLs. |
+| Generated developer reference | [TypeDoc](https://typedoc.org/) produces TypeScript reference; [Scalar](https://github.com/scalar/scalar) renders OpenAPI reference. Use only for relevant public contracts; generated reference does not replace guides or explanations. |
+
+Recommendation: reuse one appropriate publisher, existing example tests and selective checks; keep Basic Memory evaluation focused on agent retrieval. A site's own search index is a disposable presentation feature, not another canonical content source or necessarily semantic search. No required hosted search subscription, automatic publishing or revival of the retired docs site. Verify exact releases, licences, renderer/diagram support and source extraction when a concrete repository needs adoption.
+
 ## Embeddings and retrieval
 
 Use PostgreSQL full-text retrieval and pgvector similarity, fuse their candidate rankings, deduplicate, and return a bounded context set with citations. Add reranking only if evaluations demonstrate enough benefit for its latency/cost. Preserve an exact-text search path for identifiers and errors.
