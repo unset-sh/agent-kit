@@ -145,6 +145,39 @@ Keep **proposed, accepted, implemented and verified** distinct; retain deferred 
 
 Resume/handoff preserves only the goal and authorized scope, checkout/revision and unfinished changes, links to decisions and evidence, outstanding checks/blockers, and the next authorized action. On resume, compare that record with current instructions, checkout/diff and source revisions. Refresh affected evidence when state changed; do not reopen settled decisions without new evidence or instructions. Old passing checks do not prove a changed checkout, and a handoff cannot grant new permission. A concise final reply is enough for completed work; no formal handoff file is required.
 
+### Lightweight records and retrieval
+
+Use Markdown with a small YAML header per review batch, followed by a brief purpose and the decision table. A batch is a section or linked record within the task's authoritative artifacts, not a duplicate decision log. Each helper gets a path plus symbol reference and, when individually cited, a stable finding ID/anchor. Do not require one file or YAML block per function; line numbers are supplementary because they move.
+
+Illustrative metadata, not an implemented schema:
+
+```yaml
+---
+id: response-handling-review
+kind: review
+reviewed_at: "<date>"
+code_revision: "<full commit>"
+scope:
+  - src/network/response.ts
+versions:                         # only dependencies material to findings
+  runtime: "<exact installed version>"
+sources:                          # common evidence; item-specific links stay below
+  - url: "<official documentation or source URL>"
+    revision: "<release or commit, when available>"
+    accessed_at: "<date>"
+---
+```
+
+Keep ID, kind, reviewed code revision and scope compact; include applicable versions and source provenance when claims depend on them. For dirty working trees, record that fact and identify the relevant diff/artifact; a commit alone does not describe uncommitted evidence. For unversioned documentation, record the URL/access date and mark compatibility unverified where needed; do not invent a pin. The reviewed code revision, dependency version and evidence-source revision are different facts. Exact tested revisions/results belong with verification evidence. Avoid copying entire lockfiles, source passages or sensitive data into headers.
+
+Per-item decision, implementation and verification states remain separate in the body; a mixed batch must not acquire one misleading accepted/verified status. Optional supersedes/related links connect records without duplicating decisions. Dates and YAML labels alone never prove freshness or authority.
+
+Other useful records can use the same lightweight pattern only when needed: **investigation** (question, evidence, conclusion or unresolved hypothesis), **decision** (choice, rationale and consequences; reuse existing ADR/OpenSpec records), **evaluation** (configuration/revisions, method, results and limitations), and **handoff** (current state and next authorized action, linking existing evidence). A review batch is the initial example, not a requirement to build five schemas or generate every record type for every task. Existing artifacts remain authoritative; no new record-management service.
+
+Markdown remains the source of truth. Begin with exact/text search and metadata filtering. Optional later embeddings may index meaningful finding sections with inherited batch provenance and stable references, only if evaluation shows benefit; never embed every helper by default or treat vectors as decisions. Derived entries must refresh/remove with their source and follow the existing eligibility, expiry, supersession and deletion rules. A changed relevant scope/version requires revalidation; unrelated repository changes alone need not invalidate every finding. Retrieval returns the record/anchor, reviewed revision, decision and verification state, and freshness limitations.
+
+Only explicitly allowlisted public-safe records enter the pilot corpus. A header is not authorization to publish, index or send data to an embedding provider. Private code findings and handoffs remain outside the public-doc pilot; later private ingestion requires a separate policy decision. Record retrieval does not expand the current embedding budget or authorize background calls.
+
 ## Repository structure
 
 Alex accepted a small Bun workspace after reviewing established repository conventions. Use `apps/*` for executable entry points and `packages/*` only for code actually shared between them. Bun workspaces are sufficient initially; do not add Turborepo or another build orchestrator without a measured need.
