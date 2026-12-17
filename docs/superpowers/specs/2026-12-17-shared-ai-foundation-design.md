@@ -163,54 +163,56 @@ Evaluate the guidance with a feature already covered by an installed library, an
 
 ### Documentation workflow
 
-Reuse the existing [documentation standard](../../../skills/org-documentation/standard.md), [templates](../../../skills/org-documentation/templates.md) and [architecture guidance](../../../skills/org-documentation/architecture.md). This is an on-demand workflow for feature work or a bounded review of accumulated changes, not another custom core skill, documentation service or competing style guide. The retired docs website is not reactivated by this design; pages stay with the repository that owns the behaviour, following its publication rules.
+Reuse the existing [documentation standard](../../../skills/org-documentation/standard.md), [templates](../../../skills/org-documentation/templates.md) and [architecture guidance](../../../skills/org-documentation/architecture.md) on demand. This is one workflow for establishing, updating, reviewing or reorganising documentation; the mode changes its scope, not its steps. It introduces no new core skill, service or publication site. Pages remain with the repository that owns the behaviour.
 
-Use the standard's two reader paths: **Learn and use** for users, and **Understand and contribute** for developers. Choose the Diátaxis format by the reader's need: tutorial for guided learning, how-to guide for a task, reference for precise supported behaviour, or explanation for mechanisms and reasons. Audiences and formats are separate choices; no feature needs every combination, and a page useful to both audiences should be linked rather than duplicated.
+1. **Assess impact.** What would a reader misunderstand or be unable to do after this change? Consider changed behaviour/contracts, new tasks, architecture, accumulated related changes or repeated confusion. If understanding is unaffected, stop; no documentation change or ceremonial explanation is required. Release reviews stay bounded to the affected scope.
+2. **Find the home.** Consult the existing documentation index/contributor guide and search relevant pages. Identify the affected audience, reader question and authoritative source. Each repository maps the logical homes below to its own paths; do not invent a second map or universal folder layout.
+3. **Make the smallest complete update.** Correct, extend, consolidate or remove content. Create a page only for a distinct reader need or a useful split. Repair navigation/cross-links and redirects where appropriate when adding, moving or removing pages. Preserve correct material; no duplicate authorities, empty categories or unrelated rewrites.
+4. **Verify proportionately.** Check accuracy against the relevant code and supported version. Tutorials need a successful walkthrough; guides need usable steps and outcomes; reference needs correct contracts; explanations need accurate mechanisms and rationale. Check affected examples, links, rendering and visuals. Distinguish agent/mechanical checks from a fresh-reader walkthrough, and disclose material verification gaps.
+5. **Finish briefly.** Use the normal change summary for the result and material limitations; no separate documentation report. Track only actionable deferred gaps in existing task tracking with a scope and revisit trigger. Do not defer corrections to statements made inaccurate by the change.
 
-#### Documentation placement policy
+**Stop when the affected reader can find the correct information and understand or complete the intended task.** Expand into adjacent subjects only when they are necessary prerequisites.
 
-Undercar's shared guidance defines the placement rules; each repository's existing documentation index or contributor guide maps them to actual paths and navigation. Keep that map short and in one authoritative location, with audience entry points, capability homes, reference locations and the decision-record convention. No new manifest or universal folder layout is required. Follow a framework's maintained documentation conventions where applicable. These are design requirements for later adoption, not changes to installed rules.
+#### Placement reference
 
-| Content being written | Logical home |
+Consult this table when placement is unclear, not as a deliverable checklist. The standard's **Learn and use** and **Understand and contribute** paths serve users and developers; update only the affected audience. Diátaxis selects the page purpose, not a requirement to write four pages per feature.
+
+| Reader need | Logical home |
 | --- | --- |
-| What the project does, who it helps and its principles | Project overview; link the developer overview for stack, repository map and setup |
-| A guided first success | Tutorials under the relevant audience/capability entry point |
-| Instructions for an already-understood task | How-to guides in that capability's home; troubleshooting belongs with the affected task |
-| Mechanisms, boundaries, patterns and tradeoffs | Topic explanations for that capability; shared architecture belongs in the developer architecture section |
-| Exact API, event, command or configuration contracts | The authoritative reference section; update generator inputs when reference is generated |
-| A consequential choice and its rationale | The repository's existing decision record; link it from the maintained explanation |
-| Examples | Beside the task or concept they teach; runnable sources follow existing example/test conventions and are linked from the page |
+| Understand the project and its purpose | Project overview; developer overview adds stack, repository map and setup |
+| Learn through a guided first success | Tutorial under the relevant audience/capability |
+| Complete a known task or recover from a problem | Capability how-to guide or troubleshooting section |
+| Understand mechanisms, patterns and tradeoffs | Capability explanation; shared boundaries in developer architecture |
+| Look up exact APIs, events, commands or configuration | Authoritative reference; edit generator inputs for generated pages |
+| Understand a consequential historical choice | Existing decision record, linked from the maintained explanation |
+| See how something is done | Example beside its task/concept, linked to maintained runnable sources where available |
 
-Before writing, find the subject through the documentation index and search existing pages. Choose the reader and purpose, then extend the existing home if it already answers that question. Create a page only for a distinct reader need or when splitting improves navigation. Add its navigation link and relevant cross-links in the same change; no orphan pages, duplicate factual authorities or empty category scaffolding. A feature name alone is not a reason to create a separate tutorial, guide, reference and explanation.
+#### Boundaries and presentation
 
-For example, adding reactions to an existing chat capability should extend the relevant chat user guide, amend the developer explanation only where understanding changes, and update affected API reference. It should not create an unrelated “new reactions documentation” section. This is an illustrative placement decision, not an Unset-specific rule.
+Document stable behaviour, supported patterns and important boundaries, not every helper or a narration of the source tree. Maintained explanations describe the current system; decision records retain rationale and history. Keep private findings and internal deliberations out of public documentation.
 
-Use the same policy in four modes: **establish** a minimal map and essential pages when documentation is absent; **extend/correct** existing homes as behaviour changes; **review** accuracy and reader success within a bounded scope; **reorganise/rewrite** scattered material while retaining useful content and repairing links/redirects. Reorganisation is not implicit permission for a repository-wide rewrite.
+Document the appropriate supported release. Merged but unreleased behaviour must use the repository's versioned/unreleased location or a clear availability label. Remove obsolete instructions when functionality disappears from the documented version, repair navigation and preserve historical records separately. A current removal does not invalidate documentation for an older supported release.
 
-The completion check is practical: can a reader find the page from the appropriate entry point, perform its example with stated prerequisites and expected results, and follow links to deeper explanation or reference? Check example versions and meaningful failure cases where relevant. Use a fresh-reader walkthrough for substantial new documentation when available, and distinguish that from agent review or mechanical checks. Record remaining gaps without claiming reader validation that did not happen.
+Write plainly from the reader's goal and link to deeper detail. Add examples and visuals only when they resolve a specific difficulty. Examples need enough context, prerequisites and expected results to support their purpose; an explanation does not require runnable code. Prefer existing tested examples over independent copies.
 
-This applies the existing standard's Diátaxis approach and draws on [Django's explicit documentation categories](https://docs.djangoproject.com/en/5.2/#how-the-documentation-is-organized), [Write the Docs' source and discoverability principles](https://www.writethedocs.org/guide/writing/docs-principles/) and [Google's sample-code guidance](https://developers.google.com/tech-writing/two/sample-code). Reuse their principles rather than importing a product-specific tree or another complete style guide.
+Use context/component diagrams for boundaries, sequences for interactions, states for transitions, flows/tables for choices and screenshots for interface actions. Keep editable source beside the explanation; use Mermaid where supported or the repository's existing format. Maintain consistent labels, a takeaway caption and equivalent explanatory text without colour-only meaning. Update affected visuals with the behaviour they depict. Do not create diagrams merely for decoration.
 
-Reusable prompt outline:
+The existing standard remains the detailed authority, supported by [Django's documentation categories](https://docs.djangoproject.com/en/5.2/#how-the-documentation-is-organized), [Write the Docs' placement principles](https://www.writethedocs.org/guide/writing/docs-principles/) and [Google's sample-code guidance](https://developers.google.com/tech-writing/two/sample-code).
 
-> Compare the affected behaviour and existing documentation with current code and accepted decisions. Locate the subject in the repository’s documentation map, identify the audience and page purpose, then make the smallest relevant update using the existing standard and Diátaxis. Update navigation and cross-links when adding or moving a page. Preserve correct material. Explain practical outcomes, important mechanisms and tradeoffs with a concrete example and a visual where useful. Distinguish implemented behaviour, proposals and unverified assumptions. Report the pages changed, checks performed and remaining gaps.
+#### Small acceptance cases
 
-| Trigger | Proportionate response |
+These are future evaluation cases, not checks already executed:
+
+| Case | Expected result |
 | --- | --- |
-| Documented behaviour, configuration or API changes | Correct the affected passage/reference alongside the change; do not defer known inaccuracies |
-| A meaningful new user or developer task appears | Extend or add a guide; use a tutorial only when guided learning is needed |
-| Architecture, responsibility or an important decision changes | Update the explanation and affected visuals; link the authoritative decision record without repeating its history |
-| Small changes collectively form a coherent capability | Review that bounded capability and consolidate the useful explanation |
-| Repeated questions or mistakes reveal confusion | Improve the relevant explanation or example |
-| A release or milestone approaches | Review documentation for that scope, including examples, visuals and links |
+| Internal refactor with no effect on documented behaviour or architecture | No documentation change |
+| Small change to already documented behaviour | Correct the relevant paragraph/reference; no new page required |
+| Feature removed from the current version | Remove obsolete instructions and repair navigation; preserve historical decisions and older supported-version docs |
+| Several small changes establish a meaningful new task | Extend its capability guide, or add one discoverable page only if needed |
+| Architecture changes without a new user task | Update the affected developer explanation/diagram; no forced user tutorial or runnable example |
+| Feature merged but not released | Document its availability accurately; do not present it as currently usable |
 
-No documentation change is a valid outcome when reader understanding is unaffected. Deferred new material gets a concrete scope and revisit trigger in existing task tracking, not a new documentation backlog system. Maintain explanations of how the system works now; decision records preserve why a consequential choice was made. Do not publish internal deliberations or private findings as user documentation.
-
-Write from the reader's goal in plain language. Give enough context to act or understand, then link to deeper detail. Developer explanations should connect what a component does, where it fits, why the approach was chosen and one concrete example; do not turn this into mandatory headings or a full design history.
-
-Choose visuals by the question: context/component diagrams for boundaries, sequence diagrams for interactions, state diagrams for transitions, flows/tables for choices and annotated screenshots for interface actions. Prefer editable Mermaid for small technical diagrams where the repository's renderer supports it; otherwise use its supported static format with editable source. Keep naming, arrow meanings and visual style consistent, include a takeaway caption and equivalent explanatory text, and do not rely on colour alone. A diagram is optional when a short paragraph is clearer.
-
-Keep visuals beside the explanation and review them when the depicted behaviour changes. Verify examples against the relevant version when feasible, check links and rendering, and disclose checks not performed. Automated checks can detect broken examples or references; they do not prove an explanation still matches the code. Evaluate this workflow with a small correction, a new task, a batch of related changes and an architecture change: the result should restore understanding without unnecessary pages or rewrites.
+Evaluate restraint and completeness together: no known inaccuracies, orphan pages, duplicate facts or unnecessary rewrites. Page count, diagrams produced and words written are not success measures.
 
 ### Apply the reuse test to Undercar
 
