@@ -263,6 +263,35 @@ Outage behavior remains deliberate: local files, code navigation, tests, and cac
 
 Adoption order: prove a disposable consumer, migrate unset, then other active repos; update the organization map as responsibilities actually move. Archive agent-kit only after confirming no active consumer or automation still fetches it. Naming and roadmap changes in this document do not modify any actual repository settings.
 
+## Deployment readiness review — December 17, 2026
+
+Read-only checks at approximately 14:04 America/Toronto reconfirm pve-03 as the placement recommendation. This is capacity planning, not a reservation or deployment. No VM, credential, network rule, backup job or service was changed.
+
+| Resource | Current evidence | With proposed Undercar VM |
+| --- | --- | --- |
+| Memory | 125.5 GiB physical; 62 GiB configured across guests including stopped guests; about 19.3 GiB used at inspection | 70 GiB configured after adding 8 GiB; host/guest overhead still applies |
+| CPU | 24 logical CPUs; 26 configured guest vCPUs including stopped guests | 30 configured after adding 4 vCPUs; oversubscribed, not dedicated CPU capacity |
+| Local thin storage | 848.66 GiB pool; about 644 GiB virtual disks; 30.65% physical data and 19.40% metadata used | About 724 GiB virtual disks after adding 80 GiB, excluding minor metadata/cloud-init overhead |
+| Backup store | Active; about 1.07 TiB available | Sufficient observed headroom for the small pilot, not reserved or a deduplication forecast |
+
+Keep 4 vCPU/8 GiB/80 GiB as the planning allocation, one indexer job, and no worker/GPU workload. Recheck guest restart plans and contention before apply. Langfuse remains a separate stopped VM; its restart is neither required nor authorized for this review. Latest five pve-03 backup tasks were OK; all six relevant pve-03 guests and Langfuse have December 17 backups. Newest verified snapshots were December 13. Neither backup success nor verification proves restore capability.
+
+Private local evidence identifies OpenTofu for VM provisioning and Ansible for configuration, with internal HTTPS ingress and Tailscale subnet-router conventions already present. These are existing conventions, not proof of access policy for the proposed VM. Private checkout freshness, untracked handover material and live policy remain to reconcile before infrastructure edits. Do not publish private addresses, routes, credential locations or raw inventory in this public plan.
+
+### Authentication direction for decision
+
+Recommend internal HTTPS through the existing LAN/Tailscale path and private ingress, with no public endpoint. Add one separately revocable application credential per client; identities map server-side to allowed repos and operations. Network access alone does not authorize API calls. Use the selected SDK's supported HTTP transport and established credential verification; do not build an identity platform. Keep operator, cleanup, indexer and interactive-client credentials distinct. No agent receives infrastructure admin, database or embedding-provider credentials.
+
+This recommendation is pending Alex's selection and three-client fixtures. Claude documents bearer headers, but installed Codex/Cursor behavior and credential storage are unverified. Confirm compatible transport/protocol, secret indirection, TLS validation, invalid/revoked token rejection, scope denial and backend access controls. If a client requires OAuth, return with a standard OAuth alternative; do not silently expose a service or add a second authentication scheme. A manually provisioned API credential is not a claim of implementing MCP OAuth discovery. See [Claude HTTP configuration](https://code.claude.com/docs/en/mcp), [MCP authorization](https://modelcontextprotocol.io/specification/2025-11-25/basic/authorization), and [Tailscale access control](https://tailscale.com/docs/features/access-control/acls).
+
+### Backup expiry direction for decision
+
+Observed policy: all-guest backups nightly at 02:00 host time; 7 daily, 4 weekly and 3 monthly snapshots; a second prune job at 03:00; garbage collection Saturday at 03:15. Latest recorded GC completed OK on December 12. Recommend inheriting this policy initially, subject to Alex accepting backup retention beyond active trace deletion. This does not change any existing guest's policy.
+
+Snapshot counts are not a maximum age guarantee, particularly after stopped backups or protected copies. Pruning removes snapshot metadata; unreferenced data is reclaimed separately by GC, and chunks referenced elsewhere remain. No fixed physical-erasure deadline is established by the observed schedule. See [PBS maintenance semantics](https://pbs.proxmox.com/docs/maintenance.html).
+
+The active Langfuse rule remains 30 days plus up to 24 hours for verified cleanup. Restored telemetry stays isolated until retention cleanup completes; restored source indexes revalidate eligibility and restored spending ledgers reconcile before service resumes. Include all new persistent disks explicitly and test a database-consistent restore. If a hard backup-age limit is required, design a separately scoped policy covering snapshots, protected copies, replicas and GC before deployment; do not weaken the shared backup policy or promise expiry from retention counts alone.
+
 ## Knowledge and source authority
 
 Git remains the source of truth; the database is a rebuildable retrieval index. The agreed pilot uses only explicitly approved public documents from unset, plus reviewed shared guidance from Undercar and .github; include legacy agent-kit sources only where still authoritative during migration. Source membership is a reviewed allowlist, not every file in a public repo. Other repos follow after evaluation. Index initially:
