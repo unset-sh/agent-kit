@@ -298,6 +298,15 @@ On provider outage, use full-text search and report degraded mode. A model chang
 
 ## Research-informed configuration and tuning
 
+The [foundation research report](../../../notes/undercar-foundation/reports/Undercar%20foundation%20research.md) records the evidence behind these recommendations. Release evidence is not installed-client compatibility. Reviewed candidates include Serena v2.1.0, OpenSpec v2.4.1 and pgvector v1.0.0; choose exact supported pins at implementation time, applying the existing third-party waiting policy. OpenSpec v2.4.1 was within that wait on the research date.
+
+Additional acceptance findings:
+
+- Start Serena with a tools-interface process per worktree. Test branch switches, uncommitted renames and concurrent divergent worktrees. REPL permissions are separate from tool filters and are not sandbox isolation; REPL is deferred pending measured benefit. See [tagged Serena configuration](https://raw.githubusercontent.com/oraios/serena/v2.1.0/docs/02-usage/050_configuration.md).
+- Prefer project-local OpenSpec skills. Tagged documentation disagrees about command delivery, so fixture-generated files and actual client discovery determine the adapter contract; test edited-file preservation and rollback. Codex/Cursor installed compatibility remains unverified. Drizzle package/publisher/read-only behavior remains unverified and optional. See [OpenSpec release evidence](https://github.com/Fission-AI/OpenSpec/releases).
+- PostgreSQL full-text normalization does not preserve arbitrary identifiers literally. Provide separate path/identifier lookup and test punctuation, package names and error codes. See [text-search controls](https://www.postgresql.org/docs/18/textsearch-controls.html).
+- Compare BGE-M3 dense 1,024 dimensions with a route-verified Qwen configuration. Qwen's full 4,096 dimensions exceed HNSW's 2,000-dimension vector and 4,000-dimension halfvec limits; keep exact search or verify supported dimensional reduction, never truncate silently. BGE needs no query instruction, while Qwen and NVIDIA have their own query/document conventions. Validate dimensions, normalization, ordering and finite outputs. See [pgvector v1.0.0](https://raw.githubusercontent.com/pgvector/pgvector/v1.0.0/README.md), [BGE](https://huggingface.co/BAAI/bge-m3), and [Qwen](https://huggingface.co/Qwen/Qwen3-Embedding-8B).
+
 Recommendations reviewed on 2026-12-17. These are starting hypotheses for the pilot, not measured unset results or permission to install anything. Pin releases and test their actual configuration contracts; upstream main/latest documentation can describe different generations of the same tool.
 
 - **Serena:** run locally against the active checkout, using the release-supported `codex`, `claude-code`, and `ide` (Cursor) contexts. Select relevant language servers, exclude dependencies/generated output, and narrow monorepo workspace folders only after verifying cross-package navigation. Keep native search available. See [configuration](https://oraios.github.io/serena/02-usage/050_configuration.html) and [project settings](https://github.com/oraios/serena/blob/main/.serena/project.yml).
@@ -359,6 +368,12 @@ Client-specific task profiles expose only relevant tools. A client that cannot a
 
 ## Langfuse and evaluation
 
+**Deployment choice:** prefer free, self-hosted Langfuse; no Enterprise license or cloud subscription is assumed. Automatic self-hosted project retention is an Enterprise feature. The proposed free alternative is an operator-owned scheduled cleanup using supported public deletion APIs, scoped to a dedicated Undercar project. This is a candidate to validate, not a claim that a complete retention mechanism already exists. See [retention availability](https://langfuse.com/docs/administration/data-retention) and [deletion APIs](https://langfuse.com/docs/administration/data-deletion).
+
+Keep the accepted 30-day trace policy. The exact deletion deadline/grace period and backup expiry remain decisions for Alex; do not silently convert eligibility into guaranteed physical deletion. Before live export, verify the installed edition/version, age selection, complete pagination, related observation/score deletion, asynchronous completion, blob storage, dataset copies and restore behavior. Test cutoff boundaries, late/backdated ingestion, retries, partial failure and cleanup outages. Avoid direct SQL/ClickHouse deletion or a fork of Langfuse. Credentials for cleanup stay with the operator-owned job, outside agent sessions. Record last successful cleanup and oldest remaining event; alert and stop new exports when the agreed cleanup deadline cannot be met. Stopping exports does not delete existing data, so recovery must complete the outstanding cleanup too.
+
+Prefer a small scheduled job within the private operations setup, not another always-on service. Keep benchmark definitions and selected public-safe aggregate results in Git; do not create persistent copies of traces as dataset items. Backup expiry is documented separately, and restore must repeat cleanup before exposing restored telemetry. If supported APIs cannot satisfy the agreed policy on the installed release, keep live exports disabled and continue local reports/mock telemetry; revisit the design without silently buying a license or relaxing retention. The existing live-Langfuse rollout gate remains in place.
+
 Capture the search baseline and instrument the shared context service and indexer from the first pilot, not after retrieval has already been evaluated. This provides comparable measurements regardless of client. Full Codex/Claude/Cursor conversation tracing, hidden model reasoning, and complete session cost accounting are outside initial scope.
 
 Create an initial versioned set of about 20 realistic questions with expected source references and acceptable outcomes, including stale decisions, repo boundaries, exact symbols, proposals, and unavailable/restricted sources. Store test definitions in Git; publish experiment runs to Langfuse. Compare fixed corpus snapshots and record model/configuration versions.
@@ -404,6 +419,18 @@ The later worker design must cover scheduling, cancellation, cleanup, artifact r
 Agreed direction: Undercar as the harness name, shared foundation, three clients, Serena/OpenSpec/pgvector, Langfuse measurement, hosted embeddings preferred, shared tools first and workers later.
 
 Accepted pilot decisions: public-documents/public-safe-query scope; selected unset documentation plus reviewed shared Undercar/.github guidance (legacy agent-kit sources only where still authoritative); a $5 USD total pilot budget; two low-cost OpenRouter candidates with NVIDIA optional; 30-day trace retention and no raw conversation logging; Alex-only initial access; a fresh undercar repository for service code and the small shared bundle, with legacy consumers migrated in stages; bounded rules reconciliation. No implementation is authorized yet.
+
+Remaining decisions are separated from engineering verification:
+
+| Item | Current recommendation or choice | Closure |
+| --- | --- | --- |
+| Langfuse hosting | Free and self-hosted, selected by Alex | No paid feature dependency |
+| Trace deletion timing | 30-day policy retained; exact completion deadline pending | Alex chooses deadline; installed API cleanup fixture proves it |
+| Embeddings | BGE-M3 dense 1,024 baseline; Qwen comparison with verified dimensions/instructions | Provider contract probes and held-out evaluation within $5; no model winner assumed |
+| Client setup | Serena tools per worktree, project-local OpenSpec core | Pinned generator and connection fixtures for each actual client |
+| Database search | Literal lookup + full text, then exact vectors; HNSW deferred | Corpus measurements set latency/recall targets |
+| Runtime versions | Supported release pins after waiting policy | Compatibility evidence before installing; no need to freeze moving versions during design |
+| Deployment | pve-03 remains proposed; Langfuse separately sized | Reservation, ingress/auth, backup/restore and explicit deployment authorization |
 
 Still to decide before the affected implementation step:
 
