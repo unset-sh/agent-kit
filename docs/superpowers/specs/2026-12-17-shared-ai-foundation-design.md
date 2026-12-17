@@ -55,7 +55,7 @@ Areas describe ownership; the five milestones describe delivery order. They are 
 | Evaluation | Questions and real tasks, baseline comparisons, cost/quality reports, Langfuse and tested cleanup command | Reproducible evidence showing whether shared context helps | Define in 1, baseline in 2, compare in 3 |
 | Adoption and enforcement | Pinned bundle, native adapters, doctor, trusted CI checks, selective migration and rollback | Disposable consumer can adopt and roll back safely | Build/test in 4; actual cutover in 5 |
 | Operations and recovery | Portable Compose, private IaC/Ansible, capacity, network, secrets, scheduling, backups and restore | Reviewable deployment with proven recovery prerequisites | Package in 4; authorize and roll out in 5 |
-| Skills and behavior | Reusable working contract, four on-demand workflows, deliberate tool use; repository policy stays local | Reviewed disposition inventory and measured guidance improvements | Assess in 1, compare in 2–3, package in 4 |
+| Skills and behavior | Ponytail coding/review foundation, thin context and continuity workflows; repository policy stays local | Reviewed disposition inventory and measured guidance improvements | Assess in 1, compare in 2–3, package in 4 |
 
 Keep shared service logic in the knowledge package. These areas do not imply a package or service for each row. Evaluation owns cleanup behavior; operations owns its schedule and credentials. Local tools remain checkout-local while retrieval is shared.
 
@@ -77,7 +77,7 @@ Efficiency means correct work with fewer corrections and less wasted context/eff
 
 ### Proposed short working contract
 
-Ponytail inspires the working style: the smallest complete solution, deliberate reuse and meaningful verification. This is a review outline, not an installed rule file. Keep one authoritative contract rather than stacking overlapping always-loaded instructions.
+Ponytail is the selected core coding guidance. The five points below summarize the combined workflow for review; they are not a second coding skill to load beside Ponytail. Undercar adds only local-policy discovery, context authority/freshness and continuity. No guidance is installed by this design change.
 
 1. **Understand the outcome and boundaries.** Read applicable local guidance, establish the authorized scope and preserve unrelated work.
 2. **Find enough evidence.** Inspect relevant code and affected callers, tests, configuration and exports. Use focused tools, check source freshness and change approach when investigation stops producing information.
@@ -89,26 +89,39 @@ Enough evidence means enough to justify the next action, not exhaustive explorat
 
 ### Relationship to Ponytail
 
-Ponytail is a coding-behavior skill; Undercar supplies shared context, tool integration, evaluation, distribution and operations as well as a working workflow. They are complementary. Further integration is possible: after reviewing the exact source, version and license, reuse suitable Ponytail guidance as the source for the contract/Change workflow rather than maintaining an independent competing copy. Preserve required attribution and license notices for reused text. Do not infer license verification from a skill's metadata alone.
+Alex selected Ponytail as Undercar's core coding guidance. Undercar supplies context, tool integration, evaluation, distribution and operations around it. Reuse its coding and review procedures rather than authoring competing Change and Review skills.
 
-For now, this is a Ponytail-inspired outline, not a vendored dependency or an enabled plugin. During implementation, compare this minimal outline with the selected Ponytail version on matched tasks. Choose one authoritative delivery route for the relevant guidance: a tested native integration or reviewed bundled content. Do not load both copies by default. Preserve repository-local policy and verified client capabilities; do not silently import session-wide activation, mode switches, output rituals or permissions. Extend integration only where it adds measured value without unnecessary setup.
+Source review: [DietrichGebert/ponytail at `c018488`](https://github.com/DietrichGebert/ponytail/tree/c01848810e995f356b91dfcf5d1d24fa8c5dda67), inspected December 17, 2026. This is a review baseline, not an installed dependency. The upstream [MIT license](https://github.com/DietrichGebert/ponytail/blob/c01848810e995f356b91dfcf5d1d24fa8c5dda67/LICENSE) includes copyright and permission notices that must accompany reused substantial content. The local standalone core skill matches the reviewed core text, but its metadata alone is not a distribution/provenance record.
 
-Enforcement covers reviewed configuration, required output checks and resource permissions. It cannot prove internal judgment or that a chosen solution is the simplest. Measure correctness, corrections and unnecessary complexity through tasks and review; do not substitute line limits or call quotas for outcomes.
+| Upstream content | Undercar disposition |
+| --- | --- |
+| [ponytail](https://github.com/DietrichGebert/ponytail/blob/c01848810e995f356b91dfcf5d1d24fa8c5dda67/skills/ponytail/SKILL.md) | Reuse as coding foundation: affected scope, reuse, complete changes and meaningful checks. No separate custom Change skill. |
+| [ponytail-review](https://github.com/DietrichGebert/ponytail/blob/c01848810e995f356b91dfcf5d1d24fa8c5dda67/skills/ponytail-review/SKILL.md) | Reuse for review, including connected code and concrete findings. No separate custom Review skill; a clean result is valid. |
+| ponytail-audit / ponytail-debt | Optional later, on demand. Useful existing audit and deferral reports; no new Undercar equivalents or mandatory marker convention. |
+| ponytail-task-to-pr | Defer. It includes GitHub publication and repeated agent reviews; core adoption does not authorize that workflow or its side effects. |
+| ponytail-help / ponytail-gain | Exclude from the initial bundle. Upstream help describes its full installation; published benchmark savings are not Undercar measurements. |
+| Installers, hooks, UI, automatic updates and session integration | Not covered by this skill-text review. Do not inherit them through wholesale installation. Inspect and test separately if a native route is proposed. |
+
+Preferred initial delivery is a pinned, reviewed bundle of the selected skill text with license, source hashes and a small explicit adaptation patch. Keep one active copy per client. Native integration remains an alternative only if it can provide equivalent pinning, scope and behavior without duplicate loading. Upgrades are reviewed diffs, never unpinned automatic updates. Do not call adapted content verbatim upstream.
+
+Preserve Ponytail's substantive coding/review methods. Adapt only integration conflicts: task-scoped activation rather than global session changes, host-required response formats rather than compulsory endings, existing local comment conventions rather than mandatory shortcut syntax, and review verdicts that never grant merge permission. Local checks and authorized scope remain binding. Record each deviation alongside the pin; do not create another overlapping rulebook. Client routing and these adaptations must pass fixtures in Codex, Claude and Cursor before adoption.
+
+Enforcement covers configuration, output checks and resource permissions; it cannot prove judgment or that a solution is simplest. No line limits, call quotas or mandatory review loops. Nothing in this selection installs skills, activates plugins or changes the current monorepo guidance.
 
 ### Proposed core skills
 
-Four on-demand workflows are sufficient for the initial candidate bundle. Names below describe responsibilities; final skill identifiers and files wait for implementation authorization and overlap review.
+Keep four logical workflows, but only two candidate Undercar-specific skills. These are responsibilities, not files created by this plan.
 
-| Skill | When it helps | Workflow and useful output | Keep it light when |
-| --- | --- | --- | --- |
-| Investigate | A bug, uncertain behavior or unfamiliar code path | Establish observations; locate evidence; reproduce or narrow hypotheses; stop with a supported diagnosis or a specific unresolved question | The source and required edit are already clear |
-| Change | An authorized implementation or substantive update | Read local constraints; map affected callers/tests/configuration; reuse existing capabilities; deliver the smallest complete change with verification evidence | A small known edit needs no formal plan/spec or delegation |
-| Review | A requested assessment or consequential change needing independent scrutiny | Check behavior, regressions, boundaries and verification; return actionable findings or an explicit clean review within scope; no finding quota or unrelated cleanup | A narrow diff can be reviewed directly without a broad audit |
-| Resume and hand off | A new session/client, interrupted task or explicit handoff | Reconcile recorded state with the current checkout/diff, decisions and evidence; stop with current status and the next authorized action | Work is complete and a concise result is enough |
+| Workflow | Source | Useful output and boundary |
+| --- | --- | --- |
+| Investigate | Small Undercar extension, only for gaps after overlap review | Resolve uncertainty using observations, reproduction and focused evidence. Choose local search/Serena or shared sources, check freshness and change approach when evidence stalls. Stop with a supported diagnosis or precise unresolved question. Skip when the edit is already clear. |
+| Change | Ponytail core | Complete the authorized change and verification using local conventions. OpenSpec supplies substantial-change planning; no competing planner or custom Change skill. |
+| Review | Ponytail review | Return supported findings or a clean review of the requested scope. Local permissions govern publication; no automatic fixes, merge or broad audit. |
+| Resume and hand off | Small Undercar extension | Reconcile the handoff with current checkout/diff, source revisions, decisions and test evidence. Retain the next authorized action and unresolved blockers; do not treat old notes as fresh evidence or permission. Skip a formal handoff when work is complete. |
 
-Tool selection is a short shared reference used within these workflows, not a mandatory fifth ceremony: native exact/path search for names, Serena for symbols/references, shared retrieval for cross-repository context, and external docs for unresolved version-specific questions. Optional framework skills supplement the task only when their capability is useful. OpenSpec supplies substantial-change artifacts; the Change skill must not build a competing planning system. Review inherits the requested scope and local publication permissions; it does not imply an automatic merge or new release gate.
+Tool selection is one short shared reference: native exact/path search for names, Serena for symbols/references, shared retrieval for cross-repository context and external docs for unresolved version-specific questions. It covers citations, expired/conflicting sources, public-safe queries and honest local fallback during outages. It is not a fifth skill or a required retrieval call. Repository-specific commands, architecture, branches, paths and permissions stay local.
 
-Before bundling, compare candidate wording with existing skills and reuse the smallest compatible content with provenance. Evaluate task success, corrections, unrelated edits, context volume and unproductive calls with tools/model/retrieval held fixed. Include two differently configured repository fixtures to catch hardcoded branch, command, architecture or artifact-path assumptions. A small-edit case must succeed without unnecessary planning or skill dispatch, while consequential cases must retain required local checks. Skill routing cannot be treated as proof of reasoning or enforcement.
+Compare existing guidance, the selected Ponytail foundation alone, and Ponytail plus the thin Undercar extensions on matched tasks. Hold model/client/tools/retrieval constant. Measure correctness, corrections, unrelated edits, context volume and unproductive calls; fewer lines alone is not improvement. Include small edits, cross-package bugs, zero-finding reviews, stale context, outages and handoffs. Use two differently configured repository fixtures and verify each client's actual discovery and duplicate-loading behavior. Remove extensions that add no demonstrated value. Inspect existing investigation/handoff procedures before writing new text; preserve provenance for anything reused.
 
 ## Repository structure
 
@@ -522,7 +535,7 @@ Remaining decisions are separated from engineering verification:
 
 | Item | Current recommendation or choice | Closure |
 | --- | --- | --- |
-| Shared guidance | General best-practice workflow; repository-specific policy stays with its owner, selected by Alex | Test local-policy discovery and portability; no hardcoded consumer rules |
+| Shared guidance | Ponytail core/review selected by Alex; thin context/continuity extensions; repository policy stays local | Validate pinned delivery, explicit adaptations and three-client portability; no duplicate coding/review skills |
 | Scope and budget | Approved public documents/public-safe queries; $5 total embedding pilot; Alex-only access | Verify outbound policy and spending controls; no private ingestion or worker execution |
 | Repository | Fresh unset-sh/undercar; legacy agent-kit retained until migration | Preserve provenance, consumer files and rollback |
 | Langfuse hosting | Free and self-hosted, selected by Alex | No paid feature dependency |

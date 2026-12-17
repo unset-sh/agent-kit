@@ -10,7 +10,7 @@ The full vendor bodies and every specialist were not individually audited. Group
 
 ## Direction confirmed after assessment
 
-Alex clarified that Undercar's shared skills should teach a general, efficient workflow rather than carry hardcoded repository rules. Read the current design's contract and four core-skill outlines as the target. In the dispositions below, keeping a policy's intent does not mean copying repository-specific branches, commands, credential exceptions or release procedures into every consumer. Preserve those at their authoritative owner and teach agents to discover them. This clarification does not modify existing guidance or grant implementation authority.
+Alex clarified that Undercar's shared skills should teach a general, efficient workflow rather than carry hardcoded repository rules. Read the current design’s contract and four logical workflows as the target. Ponytail now supplies coding and review; only investigation and continuity are candidate custom skills. In the dispositions below, keeping a policy's intent does not mean copying repository-specific branches, commands, credential exceptions or release procedures into every consumer. Preserve those at their authoritative owner and teach agents to discover them. This clarification does not modify existing guidance or grant implementation authority.
 
 ## Shared rule and skill disposition
 
@@ -37,7 +37,7 @@ Shared source paths are relative to agent-kit. The recommendations concern the f
 | --- | --- | --- |
 | Root and nested AGENTS.md, product architecture/testing docs | Keep local; simplify shared overlap | Domain boundaries, OpenFGA/AT Protocol/Matrix behavior and package checks belong with unset. Shared mechanics can migrate only after local exceptions survive. |
 | `.agents/workflow.md`, `skill-routing.md`, specialist guide | Simplify | Several process layers route the same work. Root says load every matching skill; workflow adds plugin steps and role handoffs. Prefer one focused route with clear non-trigger examples. |
-| Ponytail/Superpowers integration | Assess, do not copy wholesale or disable now | Retain useful debugging/verification methods; test whether mandatory planning, response rituals and delegation add value on small tasks. Plugin activation is a separate migration change. |
+| Ponytail/Superpowers integration | Select Ponytail core/review; assess remaining overlap | Follow the design’s pinned source review and explicit adaptations. Reuse core/review rather than duplicate them; inspect existing investigation/handoff methods before writing extensions. Do not copy the full catalog, activate plugins or disable current guidance during design. |
 | `.agents/custom/unset-architecture-review` | Keep local; possible generic core later | Evidence-led tradeoffs and homelab proportionality are useful. Unset-specific paths and policies should not become global rules. |
 | `.agents/custom/writing-guidelines` and `writing-for-agents` | Keep optional; consolidate routing | Keep pinned resources and skip vendor-specific style rules. One prose task should not automatically invoke several overlapping writing procedures. |
 | Canonical `.agents/specialists/` plus `.claude/agents/` and `.codex/agents/` | Review triggers; regenerate selected exports | Keep one authored definition and tested exports. Do not manually deduplicate generated files. Start with needed responsibilities rather than requiring all 24 roles. |
