@@ -43,6 +43,21 @@ Undercar owns executable services and its small separately distributed guidance 
 
 Limit the initial rules reconciliation to conflicts affecting the pilot: ownership, instruction precedence, local versus shared files, dependency policy, and permissions. A complete rewrite of every skill is not a prerequisite. Other rules about notes, old repositories, and client-specific paths can be reconciled incrementally. This document does not silently supersede them. Preserve historical decisions and mark superseded ones explicitly.
 
+## Areas of work
+
+Areas describe ownership; the five milestones describe delivery order. They are not six independent projects or permission to build everything in parallel.
+
+| Area | Owns | First useful result | Delivery milestones |
+| --- | --- | --- | --- |
+| Foundation | Fresh repository, small workspace, contracts, authenticated MCP, version compatibility and scoped identities | All three clients connect and denied access is tested | 1, hardened in 4–5 |
+| Local context and planning | Serena per worktree, OpenSpec project artifacts, minimal client guidance, optional version-aware external docs | Reliable checkout navigation and a repeatable change/resume flow | Serena baseline in 1; full integration in 4 |
+| Retrieval | Approved sources, eligibility, atomic ingestion, literal/full-text lookup, citations, exact vectors and hybrid ranking | Independently useful text retrieval before embeddings | 2–3 |
+| Evaluation | Questions and real tasks, baseline comparisons, cost/quality reports, Langfuse and tested cleanup command | Reproducible evidence showing whether shared context helps | Define in 1, baseline in 2, compare in 3 |
+| Adoption and enforcement | Pinned bundle, native adapters, doctor, trusted CI checks, selective migration and rollback | Disposable consumer can adopt and roll back safely | Build/test in 4; actual cutover in 5 |
+| Operations and recovery | Portable Compose, private IaC/Ansible, capacity, network, secrets, scheduling, backups and restore | Reviewable deployment with proven recovery prerequisites | Package in 4; authorize and roll out in 5 |
+
+Keep shared service logic in the knowledge package. These areas do not imply a package or service for each row. Evaluation owns cleanup behavior; operations owns its schedule and credentials. Local tools remain checkout-local while retrieval is shared.
+
 ## Repository structure
 
 Alex accepted a small Bun workspace after reviewing established repository conventions. Use `apps/*` for executable entry points and `packages/*` only for code actually shared between them. Bun workspaces are sufficient initially; do not add Turborepo or another build orchestrator without a measured need.
@@ -307,7 +322,7 @@ Source manifests and reviewed document metadata identify authority and supersess
 
 Each chunk retains repo, source ID/path, revision, heading/line range, content hash, source status, access scope, external-processing policy, and indexing time. Chunk Markdown by meaningful headings, preserving enough parent context. Exact sizes and overlap are benchmark choices, not fixed architecture requirements.
 
-Index the repo's declared integration branch, not an assumed main branch. Initially use scheduled fetches and a manual refresh; add webhooks only if freshness measurements justify them. Publish complete source revisions atomically; failed indexing leaves the previous complete revision available and marked stale. Delete removed passages, and prevent revoked sources from being served immediately even if physical cleanup is pending. Recheck scope at fetch time too.
+Index the repo's declared integration branch, not an assumed main branch. Initially use scheduled fetches and a manual refresh; add webhooks only if freshness measurements justify them. Publish complete source revisions atomically; failed indexing leaves the previous complete revision available and marked stale. Delete removed passages, and prevent revoked sources from being served immediately even if physical cleanup is pending. The deletion inventory includes fetched Git copies (including Git object history), temporary files, staging snapshots and embedding caches, not only database rows. Shared cache entries require remaining authorized ownership; revoke access first and purge unneeded copies within the source-deletion deadline. Failed fetch/index jobs must also clean up their temporary source copies. Recheck scope at fetch time too.
 
 Branches and uncommitted files remain local initially. Results show their indexed commit so clients can compare against their checkout. Do not merge different branches into an unlabeled global index. Shared handoffs require committed/pushed change artifacts or an explicitly shared workspace; files existing on one machine are not automatically available on another.
 
@@ -401,11 +416,11 @@ Client-specific task profiles expose only relevant tools. A client that cannot a
 
 Alex selected a 30-day eligibility window plus up to 24 hours to verify completed cleanup. Traces become eligible after 30 days; deletion from active Langfuse storage must be verified within the next 24 hours. Backup copies follow the selected 7 daily / 4 weekly / 3 monthly policy with daily pruning and weekly garbage collection; do not claim the active-service deadline covers backup copies. Before live export, verify the installed edition/version, age selection, complete pagination, related observation/score deletion, asynchronous completion, blob storage, dataset copies and restore behavior. Test cutoff boundaries, late/backdated ingestion, retries, partial failure and cleanup outages. Avoid direct SQL/ClickHouse deletion or a fork of Langfuse. Credentials for cleanup stay with the operator-owned job, outside agent sessions. Record last successful cleanup and oldest remaining event; alert and stop new exports when the agreed cleanup deadline cannot be met. Stopping exports does not delete existing data, so recovery must complete the outstanding cleanup too.
 
-Prefer a small scheduled job within the private operations setup, not another always-on service. Keep benchmark definitions and selected public-safe aggregate results in Git; do not create persistent copies of traces as dataset items. Backup expiry is documented separately, and restore must repeat cleanup before exposing restored telemetry. If supported APIs cannot satisfy the agreed policy on the installed release, keep live exports disabled and continue local reports/mock telemetry; revisit the design without silently buying a license or relaxing retention. The existing live-Langfuse rollout gate remains in place.
+Undercar owns a small tested maintenance command at `scripts/cleanup-langfuse.ts`, including its API selection, deletion, verification and failure behavior. Private Ansible owns scheduling, target-project configuration, alert delivery and cleanup credentials. Run it as a bounded scheduled command, not another always-on service. Its tests use fixtures until live operations are separately authorized. Keep benchmark definitions and selected public-safe aggregate results in Git; do not create persistent copies of traces as dataset items. Backup expiry is documented separately, and restore must repeat cleanup before exposing restored telemetry. If supported APIs cannot satisfy the agreed policy on the installed release, keep live exports disabled and continue local reports/mock telemetry; revisit the design without silently buying a license or relaxing retention. The existing live-Langfuse rollout gate remains in place.
 
 Capture the search baseline and instrument the shared context service and indexer from the first pilot, not after retrieval has already been evaluated. This provides comparable measurements regardless of client. Full Codex/Claude/Cursor conversation tracing, hidden model reasoning, and complete session cost accounting are outside initial scope.
 
-Create an initial versioned set of about 20 realistic questions with expected source references and acceptable outcomes, including stale decisions, repo boundaries, exact symbols, proposals, and unavailable/restricted sources. Store test definitions in Git; publish experiment runs to Langfuse. Compare fixed corpus snapshots and record model/configuration versions.
+Before baseline measurement, verify Serena navigation against the actual pinned client/worktree setup; managed adapter generation remains later packaging work. Create an initial versioned set of about 20 realistic questions with expected source references and acceptable outcomes, including stale decisions, repo boundaries, exact symbols, proposals, and unavailable/restricted sources. Store test definitions in Git; publish experiment runs to Langfuse. Compare fixed corpus snapshots and record model/configuration versions.
 
 Measure correct-source retrieval, citation support, obsolete-source errors, retrieval latency, returned context size, embedding usage/cost where available, and human corrections. Use deterministic checks and human review first; model judges are deferred beyond the pilot and must not later be treated as ground truth. Log source IDs, revisions, timings, configuration IDs, and scores by default. Alex accepted 30-day trace retention, raw conversation logging off, and keeping benchmark definitions and useful comparison results in Git. Raw prompts, source passages, and answers require a separate opt-in; do not record hidden reasoning or secrets.
 
@@ -443,16 +458,20 @@ Future coding workers are a separate execution boundary, even if initially on th
 
 The later worker design must cover scheduling, cancellation, cleanup, artifact retention, network policy, and approval for publishing/merging/deploying. Job results include a diff, checks, and evidence; automatic merges are not implied. Start with one job at a time. No worker runner, orchestrator, or execution endpoint is implemented in this phase.
 
-## Review decisions and staged delivery
+## Canonical decisions and staged delivery
 
 Agreed direction: Undercar as the harness name, shared foundation, three clients, Serena/OpenSpec/pgvector, Langfuse measurement, hosted embeddings preferred, shared tools first and workers later.
 
 Accepted pilot decisions: public-documents/public-safe-query scope; selected unset documentation plus reviewed shared Undercar/.github guidance (legacy agent-kit sources only where still authoritative); a $5 USD total pilot budget; two low-cost OpenRouter candidates with NVIDIA optional; 30-day trace retention and no raw conversation logging; Alex-only initial access; a fresh undercar repository for service code and the small shared bundle, with legacy consumers migrated in stages; bounded rules reconciliation. No implementation is authorized yet.
 
+This table is the authoritative decision register. The implementation plan references it and records verification work rather than restating policy values. Research reports and dated infrastructure snapshots are evidence, not competing current policy. Recommendations remain proposals until selected or validated.
+
 Remaining decisions are separated from engineering verification:
 
 | Item | Current recommendation or choice | Closure |
 | --- | --- | --- |
+| Scope and budget | Approved public documents/public-safe queries; $5 total embedding pilot; Alex-only access | Verify outbound policy and spending controls; no private ingestion or worker execution |
+| Repository | Fresh unset-sh/undercar; legacy agent-kit retained until migration | Preserve provenance, consumer files and rollback |
 | Langfuse hosting | Free and self-hosted, selected by Alex | No paid feature dependency |
 | Trace deletion timing | Eligible after 30 days; verified active-service deletion within the next 24 hours, selected by Alex | Installed API cleanup fixture proves the deadline; backup expiry separate |
 | Embeddings | BGE-M3 dense 1,024 baseline; Qwen comparison with verified dimensions/instructions | Provider contract probes and held-out evaluation within $5; no model winner assumed |
