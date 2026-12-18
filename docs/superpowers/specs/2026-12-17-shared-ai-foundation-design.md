@@ -82,7 +82,7 @@ Ponytail is the selected core coding guidance. The five points below summarize t
 1. **Understand the outcome and boundaries.** Read applicable local guidance, establish the authorized scope and preserve unrelated work.
 2. **Find enough evidence.** Check existing capabilities, community solutions and framework conventions before bespoke design. Inspect relevant code and affected callers, tests, configuration and exports. Use focused tools, check source freshness and change approach when investigation stops producing information.
 3. **Choose the smallest complete solution.** Prefer existing patterns, platform capabilities and installed dependencies. Preserve validation, error handling, security and accessibility; avoid speculative features and abstractions.
-4. **Verify proportionately.** Test meaningful behavior and inspect the complete diff. Follow local requirements without weakening checks, and distinguish passed checks from assumptions.
+4. **Verify proportionately.** Test changed behavior against its intended contract using repository conventions, and inspect the complete diff. Follow local requirements without weakening checks, and distinguish passed checks from assumptions.
 5. **Finish clearly.** Report the result, evidence and material limitations. Leave a handoff when work must continue, with current state and the next authorized action.
 
 Enough evidence means enough to justify the next action, not exhaustive exploration. Smallest means least unnecessary complexity after covering the whole requested outcome, not fewest changed lines. No mandatory tool-call counts, fixed response endings, shortcut-comment syntax or delegation for routine tasks.
@@ -110,7 +110,7 @@ Enforcement covers configuration, output checks and resource permissions; it can
 
 ### Proposed core skills
 
-Keep four logical workflows, but only two candidate Undercar-specific skills. These are responsibilities, not files created by this plan.
+The six-step flow below routes work through Ponytail and only two candidate Undercar-specific skills. The four entries here describe guidance ownership, not four additional workflows or files created by this plan.
 
 | Workflow | Source | Useful output and boundary |
 | --- | --- | --- |
@@ -122,6 +122,42 @@ Keep four logical workflows, but only two candidate Undercar-specific skills. Th
 Tool selection is one short shared reference: native exact/path search for names, Serena for symbols/references, shared retrieval for cross-repository context and external docs for unresolved version-specific questions. It covers citations, expired/conflicting sources, public-safe queries and honest local fallback during outages. It is not a fifth skill or a required retrieval call. Repository-specific commands, architecture, branches, paths and permissions stay local.
 
 Compare existing guidance, the selected Ponytail foundation alone, and Ponytail plus the thin Undercar extensions on matched tasks. Hold model/client/tools/retrieval constant. Measure correctness, corrections, unrelated edits, context volume and unproductive calls; fewer lines alone is not improvement. Include small edits, cross-package bugs, zero-finding reviews, stale context, outages and handoffs. Use two differently configured repository fixtures and verify each client's actual discovery and duplicate-loading behavior. Remove extensions that add no demonstrated value. Inspect existing investigation/handoff procedures before writing new text; preserve provenance for anything reused.
+
+### Six-step working flow
+
+Use this as navigation, not a mandatory checklist or six always-loaded procedures. Load only the guidance needed for the current task; small tasks can pass through several steps in one short action.
+
+| Step | Responsibility and activation |
+| --- | --- |
+| Orient | Discover local policy, authorized outcome, checkout and existing work. Reconcile any handoff with current changes before acting. |
+| Investigate | Resolve uncertainty through code inspection, existing patterns and external research where needed. Research/reuse and bounded simplification are modes of Investigation; skip extra research when the answer is already established. |
+| Decide | Choose the smallest complete approach and how to verify success. Use OpenSpec for substantial planning and link consequential decisions without duplicating their rationale. |
+| Change and verify | Reuse Ponytail core/review, local conventions and proportionate checks. Load the testing reference below when designing or revising tests; debugging stays within this loop. |
+| Maintain knowledge | Correct affected documentation and preserve meaningful findings with evidence only when behavior or useful understanding changes. No record or documentation quota. |
+| Finish or hand off | Report results, actual verification and material gaps. Create a resume record only for continuing work; link authoritative evidence instead of copying it. |
+
+Shared retrieval supports every step but is not a mandatory call. Index refresh, source freshness and system evaluation are service responsibilities, not additional coding-agent procedures. Documentation describes maintained behavior; findings retain evidence and decision status; handoffs describe unfinished work. Keep each fact in one authoritative home and link it elsewhere.
+
+Use three guidance layers: a short entry contract linking maintained sources; on-demand Ponytail and Investigation/Resume references; repository-owned commands, paths, vocabulary and policies. Do not inject the entire knowledge base or repeat detailed procedures in every client adapter. Conflicting or stale evidence triggers current-source inspection and an explicit unresolved conflict where necessary. During outages use a suitable local fallback and disclose limitations; stop dependent work when a trustworthy result is impossible. Reconcile concurrent/uncommitted changes without overwriting unrelated work. Stop when the requested outcome and relevant checks are satisfied.
+
+Evaluate actual behavior in Codex, Claude and Cursor, including correct omission of unnecessary steps, duplicate loading and context overhead. Configuration validation, CI output checks and service authorization enforce observable boundaries; they cannot prove an agent's reasoning or that it followed every step. No tool-call quotas or new workflow engine.
+
+### Testing workflow: on-demand reference
+
+This supports Change and verify, reusing Ponytail's scoped changes, existing conventions, meaningful checks and review. It is not a third custom core skill, new test framework or extra always-loaded rulebook. Inspect existing repository testing guidance before filling gaps. Define expected behavior and relevant risks before implementation when practical, without imposing one test-first ritual on every edit.
+
+1. **Inspect existing tests.** Find the local runner, fixtures, commands and conventions; reuse them before considering another tool.
+2. **Identify the contract.** Derive expected outcomes from requirements, supported contracts or a reproduced bug, not by copying the implementation. Select relevant normal, failure and boundary cases; avoid ceremonial cases for trivial changes.
+3. **Choose the scope.** Use focused tests for isolated logic, integration tests for real interactions, contract tests for component agreements and a few end-to-end tests for important journeys. Choose according to the failure to detect, not fixed layer percentages. Do not mock away the interaction under test.
+4. **Write clear cases.** Prefer observable behavior, explicit expected results, small fixtures and diagnostic assertions. Keep tests independent; control time, random inputs and external dependencies where needed. Avoid replicating production algorithms in assertions, brittle internal call sequences and broad snapshots without meaningful review.
+5. **Demonstrate useful failure detection.** For a bug, reproduce the intended failure before the fix where practical, then verify the fix. Distinguish the expected assertion failure from setup/import errors. For other changes, explain the regression the assertions detect; use a bounded deliberate fault or mutation check only when useful. Keep any deliberate fault isolated and remove it before completion.
+6. **Run and review.** Run affected checks and required repository suites; examine missed behaviors, readability and maintenance cost. Do not weaken assertions, bless snapshots or add retries merely to get green. Report commands/results and material gaps; any temporary flake quarantine needs an explicit follow-up and local policy compliance.
+
+Coverage identifies untested areas, not proof of correctness. Respect local gates while avoiding a universal Undercar percentage or test-count target. Property-based testing is an optional technique for useful invariants and input combinations; mutation testing is optional evidence about assertion strength. Evaluate existing tools such as fast-check/Hypothesis or Stryker only when a concrete need justifies them, with runner compatibility and cost checked before adoption. No tools are installed by this plan.
+
+Research basis: [Google's behavior-focused testing](https://testing.googleblog.com/2013/08/testing-on-toilet-test-behavior-not.html), [unit-test clarity](https://abseil.io/resources/swe-book/html/ch12.html), [test doubles](https://abseil.io/resources/swe-book/html/ch13.html), [coverage guidance](https://testing.googleblog.com/2020/08/code-coverage-best-practices.html), [the practical test pyramid](https://martinfowler.com/articles/practical-test-pyramid.html) and [Playwright isolation guidance](https://playwright.dev/docs/best-practices). [Mutation-testing research](https://research.google/pubs/long-term-effects-of-mutation-testing/) supports selective evaluation, not a guarantee of benefit for Undercar. These references inform the guidance; they do not override repository requirements.
+
+Future acceptance cases: a regression test catches the reproduced bug and passes with the fix; a behavior-preserving refactor retains useful assertions; a database-interaction test exercises a representative database rather than only mocked responses; a trivial edit adds no unnecessary tests; order-independent cases remain reproducible; a setup failure is not reported as regression proof. Measure missed regressions, brittle assertions, unnecessary mocks, runtime/context cost and honest verification rather than test count. These cases are planned, not executed.
 
 ### Research-first development and framework conventions
 
