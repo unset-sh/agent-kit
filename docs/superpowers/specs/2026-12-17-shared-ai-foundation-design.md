@@ -213,6 +213,18 @@ Use these routing cases alongside the existing representative task evaluation, n
 
 Vary relevant cases with scope growth, conflicting local guidance, missing optional tools, unavailable required evidence and a user-facing accessibility impact. Evaluate Codex, Claude and Cursor against Ponytail alone with model/task/tool conditions held constant. Measure correctness, missed boundaries, unnecessary artifacts, duplicated reads and context consumed; retain only useful additions. Configuration validation, CI checks and service authorization enforce observable boundaries, not proof of agent reasoning. No call quotas, mandatory round counts or new workflow engine.
 
+### Experiment loop within Investigation
+
+Model this on the “Codebase’s simplification” chat's bounded investigation: **question → existing evidence → smallest useful experiment → observed result → decision or unresolved gap → next action**. Reuse the existing research, testing and handoff references; this is a mode of Investigation, not another service or mandatory stage for every task.
+
+Carry forward selected decisions, then choose one consequential uncertainty. Inspect the existing code, SDK/platform behavior and version-specific sources before proposing another abstraction. When inspection is insufficient, run the smallest authorized isolated experiment with explicit expected behavior, a useful control and observable results. Exercise real interactions where they matter; control ordering for concurrency tests rather than relying on accidental timing. Challenge the harness and assertions as well as the implementation: a permitted SDK retry is not necessarily a duplicate logical operation.
+
+Record only the question/expected behavior, sources and tested versions, setup/control and observations, conclusion/limits, decision and next action. Use the existing finding or experiment evidence linked from the task/OpenSpec artifact; no new record schema or repeated decision copies. Distinguish observed results, recommendations, accepted choices and application changes. A passing lab test is not a deployed fix. Preserve failures and unresolved evidence rather than forcing a conclusion; clean up only the disposable resources owned by the experiment.
+
+Test the project's pinned versions by default; compare newer releases separately when requested or relevant. Continue within the agreed investigation scope, permissions and budget without asking before every test; stop for a material scope, risk or authorization change. Select the next uncertainty from the evidence and stop when the task's decision is supported. Evaluate useful conclusions and avoided complexity, not experiment counts, deletions or tool calls.
+
+The source chat's grant-replacement investigations illustrate the method, not reusable authentication policy. They are reported evidence, not experiments rerun for this design. Keep repository-specific findings in their owning project.
+
 ### Debugging within Investigation
 
 Load this reference when behavior is wrong and the cause is uncertain. A well-understood correction can proceed directly through Ponytail. Reuse Ponytail core/review for affected callers, complete fixes, preserved validation and review; reuse the [testing workflow](#testing-workflow-on-demand-reference) for regression evidence. This adds no separate core skill, always-loaded procedure or debugging service.
@@ -1063,7 +1075,7 @@ Remaining decisions are separated from engineering verification:
 | Shared guidance | Ponytail core/review selected by Alex; thin context/continuity extensions; repository policy stays local | Validate pinned delivery, explicit adaptations and three-client portability; no duplicate coding/review skills |
 | Scope and budget | Approved public documents/public-safe queries; $5 total embedding pilot; Alex-only access | Verify outbound policy and spending controls; no private ingestion or worker execution |
 | Repository | Fresh unset-sh/undercar; legacy agent-kit retained until migration | Preserve provenance, consumer files and rollback |
-| Initial adoption | Text-only milestones 1 → 2 → 4 → 5; semantic upgrade optional | Core authentication, source, citation, recovery and client gates pass; telemetry exports separately gated |
+| Initial adoption | Local guidance first (stage 0), then text-only milestones 1 → 2 → 4 → 5; semantic upgrade optional | Core authentication, source, citation, recovery and client gates pass; telemetry exports separately gated |
 | Workflow routing | One explicit trigger table, progressive links and a pinned local fallback | Mixed-task correctness and actual guidance/tool context measured in all three clients |
 | Langfuse hosting | Free and self-hosted, selected by Alex | No paid feature dependency |
 | Trace deletion timing | Eligible after 30 days; verified active-service deletion within the next 24 hours, selected by Alex | Installed API cleanup fixture proves the deadline; backup expiry separate |
@@ -1085,13 +1097,14 @@ These do not prevent reviewing the architecture or preparing a bounded pilot pla
 
 Proposed sequence after design approval, detailed in the implementation plan:
 
+0. Establish local rules and skills: short contract, pinned Ponytail and selected practices, local routing/references and thin client entrypoints. Trial them on authorized work before building services.
 1. Prove the connection: reviewed public corpus, minimal MCP endpoint, and actual transport/authentication smoke tests in all three clients.
 2. Build reliable text retrieval: introduce the disposable PostgreSQL/pgvector fixture with ingestion, atomic snapshots, citations, and baseline evaluation.
 3. Optional measured semantic upgrade: embeddings, applicable budget/recovery controls and hybrid comparisons against the text baseline. Local reports suffice; Langfuse exports require their own verified cleanup/integration gates.
 4. Package the working setup: managed adapters, OpenSpec/Serena integration, portable Compose modules, and tested migration/enforcement checks. Full framework profiles are deferred until needed.
 5. Prepare deployment: private infrastructure plan, backup/restore validation, and separate authorization before live rollout.
 
-Milestones 1 → 2 → 4 → 5 form the text-only adoption path. Milestone 3 may follow later; do not implement embedding accounting or telemetry cleanup merely to ship a service that uses neither. Authentication, source eligibility, citations, recovery and client acceptance remain required. Graphify, Beads and knowledge-reviewer comparisons are later optional work, outside this path.
+Stage 0 establishes the local working method used to build Undercar; milestones 1 → 2 → 4 → 5 then form the text-only service adoption path. Milestone 3 may follow later; do not implement embedding accounting or telemetry cleanup merely to ship a service that uses neither. Authentication, source eligibility, citations, recovery and client acceptance remain required. Graphify, Beads and knowledge-reviewer comparisons are later optional work, outside this path.
 
 The plan proposes explicit snapshot expiry, deletion/cache handling, and a paid-call reconciliation gate after restoring budget state. These are implementation details for review; no running behavior changes in this PR.
 
