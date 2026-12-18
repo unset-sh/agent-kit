@@ -130,9 +130,9 @@ Use this as navigation, not a mandatory checklist or six always-loaded procedure
 | Step | Responsibility and activation |
 | --- | --- |
 | Orient | Discover local policy, authorized outcome, checkout and existing work. Reconcile any handoff with current changes before acting. |
-| Investigate | Resolve uncertainty through code inspection, existing patterns and external research where needed. Research/reuse and bounded simplification are modes of Investigation; skip extra research when the answer is already established. |
+| Investigate | Resolve uncertainty through code inspection, existing patterns and external research where needed. Research/reuse, debugging and bounded simplification are modes of Investigation; skip extra research when the answer is already established. |
 | Decide | Choose the smallest complete approach and how to verify success. Use OpenSpec for substantial planning and link consequential decisions without duplicating their rationale. |
-| Change and verify | Reuse Ponytail core/review, local conventions and proportionate checks. Load the testing reference below when designing or revising tests; debugging stays within this loop. |
+| Change and verify | Reuse Ponytail core/review, local conventions and proportionate checks. Load the testing reference below when designing or revising tests; return to Investigation when a failure has an uncertain cause. |
 | Maintain knowledge | Correct affected documentation and preserve meaningful findings with evidence only when behavior or useful understanding changes. No record or documentation quota. |
 | Finish or hand off | Report results, actual verification and material gaps. Create a resume record only for continuing work; link authoritative evidence instead of copying it. |
 
@@ -141,6 +141,21 @@ Shared retrieval supports every step but is not a mandatory call. Index refresh,
 Use three guidance layers: a short entry contract linking maintained sources; on-demand Ponytail and Investigation/Resume references; repository-owned commands, paths, vocabulary and policies. Do not inject the entire knowledge base or repeat detailed procedures in every client adapter. Conflicting or stale evidence triggers current-source inspection and an explicit unresolved conflict where necessary. During outages use a suitable local fallback and disclose limitations; stop dependent work when a trustworthy result is impossible. Reconcile concurrent/uncommitted changes without overwriting unrelated work. Stop when the requested outcome and relevant checks are satisfied.
 
 Evaluate actual behavior in Codex, Claude and Cursor, including correct omission of unnecessary steps, duplicate loading and context overhead. Configuration validation, CI output checks and service authorization enforce observable boundaries; they cannot prove an agent's reasoning or that it followed every step. No tool-call quotas or new workflow engine.
+
+### Debugging within Investigation
+
+Load this reference when behavior is wrong and the cause is uncertain. A well-understood correction can proceed directly through Ponytail. Reuse Ponytail core/review for affected callers, complete fixes, preserved validation and review; reuse the [testing workflow](#testing-workflow-on-demand-reference) for regression evidence. This adds no separate core skill, always-loaded procedure or debugging service.
+
+1. **Establish the failure.** Identify expected versus actual behavior, affected revision/environment and relevant evidence. Reproduce when practical and reduce to a small useful case; otherwise state what remains unconfirmed. Preserve useful evidence before changing the conditions.
+2. **Narrow the boundary.** Trace the failing path and compare working versus failing conditions, including recent code, configuration, dependency and data changes. Distinguish application defects from environment/tool failures. Existing logs, debugger facilities and history are options, not mandatory calls; use bisect only when a reliable check and known working/failing revisions make it useful, without disrupting unrelated work.
+3. **Test an explanation.** Choose a plausible hypothesis and a focused observation or controlled experiment that could disprove it. Avoid accumulating unrelated speculative edits. Use each result to update the next action; reassess when experiments stop producing information, or report the precise missing evidence. Keep experiments within the task's permissions and preserve unrelated work.
+4. **Fix and verify.** Return to Ponytail and the testing guidance. Verify the original failure and relevant neighboring behavior, inspect affected callers, and remove temporary diagnostic changes. Distinguish a verified correction, an operational mitigation and an unresolved intermittent failure; disappearance of a symptom alone does not establish its cause.
+
+Prior findings are leads, not proof about the current checkout or environment. Do not force one root cause where evidence supports interacting conditions. Urgent mitigation may precede full diagnosis under the repository's incident procedure and existing authorization; this reference grants no production permissions. Keep only useful observations, experiment outcomes and unresolved questions in the existing task/handoff when needed, not a mandatory debug report or permanent record for every experiment.
+
+Research basis: [Google's evidence-driven troubleshooting](https://sre.google/sre-book/effective-troubleshooting/), [failure-input reduction](https://www.debuggingbook.org/html/DeltaDebugger.html) and [Git bisect](https://git-scm.com/docs/git-bisect). Ponytail reuse follows the pinned core/review baseline above; no upstream upgrade or installation is implied.
+
+Future acceptance cases: a configuration failure does not trigger an unrelated application patch; an old finding is checked against current evidence; a rejected hypothesis changes the next experiment; an intermittent failure remains explicitly unconfirmed when evidence is insufficient; a regression is verified through the existing testing flow; an obvious correction skips the full diagnostic procedure. These are proposed evaluations, not executed checks.
 
 ### Testing workflow: on-demand reference
 
