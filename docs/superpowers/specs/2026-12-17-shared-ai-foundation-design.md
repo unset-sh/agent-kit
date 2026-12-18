@@ -138,9 +138,51 @@ Use this as navigation, not a mandatory checklist or six always-loaded procedure
 
 Shared retrieval supports every step but is not a mandatory call. Index refresh, source freshness and system evaluation are service responsibilities, not additional coding-agent procedures. Documentation describes maintained behavior; findings retain evidence and decision status; handoffs describe unfinished work. Keep each fact in one authoritative home and link it elsewhere.
 
-Use three guidance layers: a short entry contract linking maintained sources; on-demand Ponytail and Investigation/Resume references; repository-owned commands, paths, vocabulary and policies. Do not inject the entire knowledge base or repeat detailed procedures in every client adapter. Conflicting or stale evidence triggers current-source inspection and an explicit unresolved conflict where necessary. During outages use a suitable local fallback and disclose limitations; stop dependent work when a trustworthy result is impossible. Reconcile concurrent/uncommitted changes without overwriting unrelated work. Stop when the requested outcome and relevant checks are satisfied.
+### Routing and composition
 
-Evaluate actual behavior in Codex, Claude and Cursor, including correct omission of unnecessary steps, duplicate loading and context overhead. Configuration validation, CI output checks and service authorization enforce observable boundaries; they cannot prove an agent's reasoning or that it followed every step. No tool-call quotas or new workflow engine.
+The six-step flow is the only overall workflow. Keep Ponytail core/review, two thin candidate Undercar skills (Investigation and Resume/handoff), and an on-demand reference library. The detailed design, research and future acceptance cases support human review; they are not the text to inject into every agent session.
+
+Apply five simplifications when packaging guidance:
+
+1. **One home per rule.** The short contract owns local-policy discovery, source authority and scope boundaries; actual permissions remain in the owning policy. Ponytail owns coding/review, testing owns verification methods, and each reference owns only its distinct concern. Replace repeated instructions with links when preparing the distributed bundle; preserve material boundaries without making another rulebook.
+2. **A routing entrypoint.** Load the short contract and compact trigger links first. Keep tool catalogs, research citations and evaluation fixtures outside always-loaded guidance. Use existing repository entrypoints rather than creating a second mandatory policy manifest.
+3. **One task, one plan.** Combine applicable references in the existing plan/OpenSpec artifact when a plan is needed. Each adds only its distinct decisions or checks; it does not restart the six-step loop or generate another report. A dependency upgrade needing a schema migration has one plan with compatibility, transition/recovery and verification details.
+4. **Progressive loading.** Open a reference when its trigger appears, then follow only relevant links. Discover local commands and policies from their maintained sources. Do not recursively load all references, reload unchanged guidance merely because another reference links to it, or inject the entire knowledge base. Verify discovery and duplicate-loading behavior in each client rather than assuming that an on-demand label guarantees it.
+5. **Separate design from delivery.** Distribute concise procedures with their provenance and links, not this entire design or its research narrative. Keep evaluation fixtures and supporting evidence separately discoverable. Retain only additions that demonstrate value over Ponytail alone.
+
+#### Short routing guide
+
+These triggers select guidance within the six-step flow; they are not additional mandatory stages.
+
+| Trigger | Guidance and distinct contribution |
+| --- | --- |
+| Uncertain approach or cause | [Research/reuse](#research-first-development-and-framework-conventions), [debugging](#debugging-within-investigation) or [simplification](#simplification-within-investigation) within Investigation, only as needed |
+| Writing or reviewing code | Ponytail core/review; [testing](#testing-workflow-on-demand-reference) for test design or verification gaps |
+| Dependency adoption or version change | [Dependencies](#dependencies-and-upgrades-on-demand-reference): version compatibility and resolved changes |
+| Persistent data or existing-consumer contract change | [Migrations](#data-and-contract-migrations-on-demand-reference): transitional compatibility, data integrity and recovery |
+| Changed trust or data-access boundary | [Security](#security-sensitive-changes-on-demand-reference): plausible misuse and enforcement evidence |
+| Changed reader understanding or documented behavior | [Documentation](#documentation-workflow): audience, placement and smallest complete update |
+| Feedback or merge preparation | [Integration](#review-and-integration-on-demand-reference): final revision, feedback, approvals and checks |
+| Release, deployment or operational action | [Release/operations](#release-and-operations-on-demand-reference): live state, health, recovery and ownership |
+| Continuing work across sessions or agents | [Resume/handoff](#single-decision-record-and-continuity): unfinished work and reconciliation with current evidence |
+| User-facing interaction changes | Discover existing local accessibility/design guidance and verify affected user behavior; do not add a parallel design workflow |
+
+**Missing-boundary handling:** return to Decide when evidence reveals a materially different scope, migration or permission requirement; reassess authorization rather than silently expanding work. Distinguish binding local policy from shared recommendations and surface unresolved conflicts instead of choosing silently. Missing optional guidance/tools can use a suitable fallback; missing required evidence remains explicitly unverified and blocks dependent conclusions/actions when necessary. Reconcile concurrent/uncommitted work without overwriting unrelated changes. Stop when the requested outcome and relevant checks are satisfied; no extra research, artifacts or review rounds merely to complete the routing table.
+
+#### Mixed-task evaluation
+
+Use these routing cases alongside the existing representative task evaluation, not a new benchmark service. Execute only after authorization, using disposable fixtures for operational cases.
+
+| Case | Expected routing and restraint |
+| --- | --- |
+| Typo correction | Direct edit and proportionate check; no research report or new tests |
+| Unexplained failing test | Investigation/debugging, then relevant testing; no speculative unrelated fixes |
+| Ordinary dependency patch | Dependency guidance and affected checks; no full adoption report |
+| Upgrade with a schema change | One plan combining dependency, migration and testing concerns; no duplicated plans |
+| Authorization change | Security cases, testing and Ponytail review; required local policy retained |
+| Authorized deployment in a disposable fixture | Local runbook and release checks; preserve applicable review evidence without repeating unchanged code review |
+
+Vary relevant cases with scope growth, conflicting local guidance, missing optional tools, unavailable required evidence and a user-facing accessibility impact. Evaluate Codex, Claude and Cursor against Ponytail alone with model/task/tool conditions held constant. Measure correctness, missed boundaries, unnecessary artifacts, duplicated reads and context consumed; retain only useful additions. Configuration validation, CI checks and service authorization enforce observable boundaries, not proof of agent reasoning. No call quotas, mandatory round counts or new workflow engine.
 
 ### Debugging within Investigation
 
