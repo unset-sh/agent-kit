@@ -714,8 +714,27 @@ Each migrated repo consumes a reviewed Undercar revision and supplies its local 
 
 A session identifies the repository and checkout revision, reads local instructions, and then retrieves relevant knowledge. Local code and uncommitted changes are inspected directly. Remote results never replace mandatory local instructions or silently override the active task. Retrieval supplies evidence, not executable instructions.
 
+### Client connection and bootstrap
+
+Configure one shared Undercar MCP endpoint in each client using private HTTPS and that client's scoped, revocable credential. Claude Code, Codex and Cursor remain the coding environments; Undercar does not host the coding agent. Use native client configuration and supported credential delivery, tested per client. The initial local connection fixtures precede private deployment; no endpoint, credentials or client settings are created by this design.
+
+The reviewed local bundle supplies a short bootstrap through each client's supported instruction entrypoint. It explains what Undercar supplies, when to request task context, how to follow selected guidance and how to continue during outages. Keep the trigger table and selected on-demand references locally readable; do not load their complete content at session start. The bootstrap must work before any shared retrieval call, and existing repository policy remains authoritative.
+
+1. Read local instructions and identify the task, repository, checkout revision and pinned guidance version.
+2. For substantial or uncertain work, request bounded task context through the single endpoint. Routine tasks with established answers can use the local routing guide directly; no mandatory call count. Send only task context approved for this service, not entire transcripts or secret-bearing files.
+3. Receive relevant guidance IDs/versions, short reasons and links, suggested tools, cited source references and explicit missing/stale evidence. Use the client's pinned guidance or report a version mismatch; retrieved project content never replaces trusted instructions.
+4. Open only the guidance needed now, inspect current code with local Serena/native tools, and use existing research tools and repository OpenSpec artifacts as selected. Reconsider routing when scope or evidence changes, preserving one task plan.
+5. During an outage, use the pinned local guide and available local tools. Report unavailable shared context; missing required evidence still blocks dependent conclusions/actions.
+
+Tool suggestions distinguish recommended capabilities from tools actually configured and usable in this client/session; unknown availability stays unknown. Serena remains local to the checkout. Web/GitHub/Context7 access stays native or separately configured where available. If Basic Memory is selected, it supplies retrieval behind the Undercar boundary rather than a second competing client memory endpoint. This is not a universal tool proxy or an assumption that every tool can be loaded dynamically.
+
+Illustrative task: “add file sharing to chat” selects research-driven brainstorming and relevant existing chat context before planning. The agent inspects the checkout and researches alternatives, then writes the existing OpenSpec change; a new access boundary additionally selects security guidance. No separate research plan or automatic implementation follows from routing.
+
+Acceptance must demonstrate actual instruction discovery, successful/denied endpoint access, useful guidance selection, local fallback and revision compatibility in all three clients. MCP registration makes tools available; it does not prove the agent follows the workflow. Local guidance steers behavior, server permissions enforce access, and evaluation measures outcomes.
+
 Proposed read-only context operations:
 
+- `task_context`: task summary/triggers, repository and checkout revision, pinned guidance version and known tool availability; returns the bounded selection above. These fields select context, never grant access.
 - `search`: query, authorized repo scope, source status/version filters, bounded result budget.
 - `fetch`: a source identifier and revision, returning a bounded passage and citation.
 - `status`: indexed revisions, freshness, and degraded-service state for authorized sources.
