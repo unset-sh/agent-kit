@@ -77,7 +77,7 @@ Efficiency means correct work with fewer corrections and less wasted context/eff
 
 ### Proposed short working contract
 
-Ponytail is the selected core coding guidance. The five points below summarize the combined workflow for review; they are not a second coding skill to load beside Ponytail. Undercar adds only local-policy discovery, context authority/freshness and continuity. No guidance is installed by this design change.
+Ponytail is the selected core coding guidance. The five points below summarize the combined workflow for review; they are not a second coding skill to load beside Ponytail. Undercar adds local-policy discovery, context authority/freshness, continuity and selected on-demand workflow practices around that foundation. No guidance is installed by this design change.
 
 1. **Understand the outcome and boundaries.** Read applicable local guidance, establish the authorized scope and preserve unrelated work.
 2. **Find enough evidence.** Check existing capabilities, community solutions and framework conventions before bespoke design. Inspect relevant code and affected callers, tests, configuration and exports. Use focused tools, check source freshness and change approach when investigation stops producing information.
@@ -122,6 +122,23 @@ The six-step flow below routes work through Ponytail and only two candidate Unde
 Tool selection is one short shared reference: native exact/path search for names, Serena for symbols/references, shared retrieval for cross-repository context and external docs for unresolved version-specific questions. It covers citations, expired/conflicting sources, public-safe queries and honest local fallback during outages. It is not a fifth skill or a required retrieval call. Repository-specific commands, architecture, branches, paths and permissions stay local.
 
 Compare existing guidance, the selected Ponytail foundation alone, and Ponytail plus the thin Undercar extensions on matched tasks. Hold model/client/tools/retrieval constant. Measure correctness, corrections, unrelated edits, context volume and unproductive calls; fewer lines alone is not improvement. Include small edits, cross-package bugs, zero-finding reviews, stale context, outages and handoffs. Use two differently configured repository fixtures and verify each client's actual discovery and duplicate-loading behavior. Remove extensions that add no demonstrated value. Inspect existing investigation/handoff procedures before writing new text; preserve provenance for anything reused.
+
+### Selected Superpowers practices
+
+Alex selected research-driven brainstorming, writing plans, systematic debugging, test-driven development, verification before completion and receiving code review as explicit, discoverable practices. Ponytail remains the coding/review foundation; these practices strengthen the existing six-step flow rather than install a second workflow engine. Their substance matters more than whether delivery uses a skill or a linked reference. Keep two candidate Undercar-specific skills and load these procedures only when their triggers apply.
+
+Source assessment: the locally installed [Superpowers](https://github.com/obra/superpowers) package labelled **7.0.2**, specifically `skills/{brainstorming,writing-plans,systematic-debugging,test-driven-development,verification-before-completion,receiving-code-review}/SKILL.md`. This is a source review, not a tested integration or an assertion about the latest release. Before copying or distributing text, verify an immutable upstream revision and source hashes, preserve applicable MIT notices, and record the adaptation diff beside the pin.
+
+| Practice and trigger | Existing home and adaptation |
+| --- | --- |
+| Brainstorming: substantial feature or uncertain approach | Investigation uses code and shared context plus external research before planning; follow the procedure below. |
+| Writing plans: selected approach needs multiple coordinated changes | Decide uses the existing OpenSpec/task artifact: bounded deliverables, dependencies, acceptance evidence and relevant risks. Record known constraints without inventing premature files, APIs or another plan format. |
+| Systematic debugging: unexplained failure | Existing debugging reference: reproduce, gather boundary evidence, test hypotheses, then fix and verify. Preserve proportionate handling of obvious corrections. |
+| Test-driven development: new testable behavior or reproduced bug | Existing testing reference: define expected behavior, observe a meaningful failing test where practical, implement the smallest complete fix and verify. Setup errors are not regression evidence; trivial changes need no ceremonial tests. |
+| Verification before completion: claiming a result or readiness | Existing testing/integration references: inspect actual outputs and affected call sites, tie evidence to the tested revision/environment, and disclose gaps. Agent reports alone are insufficient; do not rerun unchanged checks solely because another message is written. |
+| Receiving code review: feedback arrives | Existing integration reference: verify each finding against code and agreed requirements, implement supported corrections, and explain unsupported suggestions with evidence. Recheck affected behavior without restarting planning for every comment. |
+
+Do not import mandatory global skill invocation, a second execution ledger, automatic delegation/per-task review machinery, fixed response rituals or blanket permission to exceed budgets. Existing policy and authorization govern actions; no Superpowers installer, hook or script is activated here. Reuse the existing router and mixed-task evaluations to compare Ponytail alone against the selected practices under matched conditions, including routine-task non-triggers.
 
 ### Six-step working flow
 
@@ -168,7 +185,7 @@ These triggers select guidance within the six-step flow; they are not additional
 
 | Trigger | Guidance and distinct contribution |
 | --- | --- |
-| Uncertain approach or cause | [Research/reuse](#research-first-development-and-framework-conventions), [debugging](#debugging-within-investigation) or [simplification](#simplification-within-investigation) within Investigation, only as needed |
+| Substantial feature, uncertain approach or cause | [Research/reuse](#research-first-development-and-framework-conventions), [debugging](#debugging-within-investigation) or [simplification](#simplification-within-investigation) within Investigation, only as needed |
 | Writing or reviewing code | Ponytail core/review; [testing](#testing-workflow-on-demand-reference) for test design or verification gaps |
 | Dependency adoption or version change | [Dependencies](#dependencies-and-upgrades-on-demand-reference): version compatibility and resolved changes |
 | Persistent data or existing-consumer contract change | [Migrations](#data-and-contract-migrations-on-demand-reference): transitional compatibility, data integrity and recovery |
@@ -327,6 +344,13 @@ Reuse repository tools first. Separate guidance retrieval, code/secret analysis,
 Prefer local CLI/CI output that agents can inspect; use MCP only where it improves access to necessary context or actions. Expose only the required operations, preserve output redaction and data permissions, and verify exact versions before any adoption. No hosted security subscription, new scanning service or automated remediation is required.
 
 ### Research-first development and framework conventions
+
+**Research-driven brainstorming comes before substantial implementation planning.** Start with the user outcome and constraints; read supplied context and settled decisions before asking questions. Use Serena/native search to inspect current code and reusable patterns, shared text retrieval for cited decisions/docs, and OpenSpec for existing intent. Use web/GitHub search to investigate relevant projects and packages, and official/version-aware documentation or Context7 to verify framework conventions and compatibility. Check available tools and use documented fallbacks; never claim research happened without evidence or send private material through an unapproved external tool.
+
+Compare realistic reuse, integration, upstream contribution and custom-build options for fit, maintenance, compatibility and licensing. Resolve consequential uncertainties with evidence; propose a bounded experiment when inspection is insufficient, within applicable authorization. Present a concise recommendation with source versions/citations, trade-offs and remaining uncertainties in the existing change record. Agree on consequential choices not already settled before writing the implementation plan. Do not invent a folder structure or commit to custom code before this investigation.
+
+Stop when the relevant options and material uncertainties are sufficiently understood to choose an approach; missing evidence remains explicit. Routine tasks with established answers skip extended research. No mandatory report per search, repeated approval of settled decisions or indefinite exploration. Planning then translates the selected approach into testable work rather than silently choosing the approach itself.
+
 
 Alex selected this workflow after repeated cases of agents inventing functionality or repository structures already addressed by existing tools. It extends Investigation; it is not another always-loaded skill or a research service.
 
