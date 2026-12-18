@@ -965,6 +965,18 @@ Proposed pilot gates: every access/deletion isolation case passes; every returne
 
 Langfuse failure must not block context retrieval. Bound telemetry queues and report dropped observations; do not build an unbounded local log. Provider budgets and data-sharing controls remain enforced independently of tracing.
 
+### Human-reviewed improvement loop
+
+Use existing local evaluation reports first: **observe → diagnose → propose → evaluate → human review and adopt**. Review evidence at pilot checkpoints or when a recurring failure appears; no scheduled agent, additional service, Langfuse dependency or mandatory report for every task.
+
+Capture a concise public-safe failure example with expected versus observed behavior, source revision and relevant client/model/guidance configuration. Distinguish missing or stale source information, retrieval failures, incorrect routing and guidance not followed before proposing a fix. Reuse the existing evaluation report and finding/decision references rather than creating another record type or copying raw sessions.
+
+Propose the smallest source, retrieval, routing or guidance change. A failure does not automatically justify another rule. Replay the failed case and relevant regression cases under matched conditions; retain separate held-out cases and report correctness, human corrections, context/time overhead and measurement limits. One successful replay is not proof of general improvement. Reject or defer changes without convincing benefit or with correctness/access regressions.
+
+A human reviews the evidence and proposed diff before promotion of shared behavior. Adopt through the existing versioned review/bundle process, retaining the previous version for rollback and recording the disposition in the existing report or PR. Task-local fixes still follow their normal authorization; collecting feedback does not grant permission to modify shared guidance, permissions or canonical decisions.
+
+For example, repeatedly missing an existing helper may call for a corrected source reference or retrieval adjustment rather than a new coding rule. Later, the separate knowledge reviewer may propose stale-source corrections, links or evaluation cases under its existing activation gates. It cannot approve its own suggestions, autonomously promote guidance, accept decisions, delete canonical records or change permissions.
+
 ## Acceptance criteria: useful context with bounded overhead
 
 These criteria extend the existing pilot gates without adding services or an orchestration layer.
