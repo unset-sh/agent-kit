@@ -14,9 +14,9 @@ This proposal does not install tools, provision a VM, send repository content to
 
 **Undercar** is the chosen name for the shared AI harness. Alex selected it on 2026-12-17. “Undercar by unset” describes its relationship to the organization.
 
-The target is a **new `unset-sh/undercar` repository**, not a rename or an in-place expansion of agent-kit. Alex selected this direction after the initial design. This PR remains in agent-kit as the review location; neither repository creation nor implementation is authorized now.
+The target **`unset-sh/undercar` repository now exists**, created publicly with Alex’s authorization. It is separate from agent-kit. It remains empty; this PR stays in agent-kit for review, and repository creation did not authorize implementation or active guidance changes.
 
-After implementation is authorized, start Undercar with only reviewed assets and required provenance/licenses from agent-kit and the monorepo. Do not copy the complete legacy setup or its history of obsolete instructions into the active bundle. Move the approved design and plan into the new repo as maintained documents, leaving a pointer here. Rewrite repository-relative references during that move, retaining immutable links to legacy evidence and copying only explicitly selected licensed guidance. Record the originating review commit; do not leave links that accidentally resolve against an unrelated path in the fresh repo. Keep agent-kit and existing consumers operational until the replacement passes acceptance. Archive agent-kit only after all active consumers migrate and Alex authorizes retirement.
+During Stage 0, after document transfer and local guidance work are authorized, initialize the existing Undercar repository with only reviewed assets and required provenance/licenses from agent-kit and the monorepo. Do not copy the complete legacy setup or its history of obsolete instructions into the active bundle. Move the approved design and plan into the new repo as maintained documents, leaving a pointer here. Rewrite repository-relative references during that move, retaining immutable links to legacy evidence and copying only explicitly selected licensed guidance. Record the originating review commit; do not leave links that accidentally resolve against an unrelated path in the fresh repo. Keep agent-kit and existing consumers operational until the replacement passes acceptance. Archive agent-kit only after all active consumers migrate and Alex authorizes retirement.
 
 ## Approaches considered
 
@@ -543,7 +543,7 @@ Evaluate Ponytail alone against Ponytail plus the thin extensions with local rec
 For custom Undercar code, Alex accepted a small Bun workspace after reviewing established repository conventions. The knowledge-engine portions are conditional on the Basic Memory reuse evaluation; this is not a requirement to rewrite an adopted Python service in Bun. Use `apps/*` for executable entry points and `packages/*` only for code actually shared between them. Bun workspaces are sufficient initially; do not add Turborepo or another build orchestrator without a measured need.
 
 ```text
-undercar/                          # new repository, created only after authorization
+undercar/                          # existing repository; proposed contents below
   apps/
     context/                       # API + MCP entry point
     indexer/                       # indexing process entry point
@@ -724,19 +724,21 @@ Maintain one canonical definition of rules and tools, with thin version-pinned a
 
 Each migrated repo consumes a reviewed Undercar revision and supplies its local guide. Do not overwrite user configuration or silently change client permissions. Updates happen through reviewable diffs. Credentials and machine paths remain outside committed adapters.
 
-A session identifies the repository and checkout revision, reads local instructions, and then retrieves relevant knowledge. Local code and uncommitted changes are inspected directly. Remote results never replace mandatory local instructions or silently override the active task. Retrieval supplies evidence, not executable instructions.
+A session identifies the repository and checkout revision and reads local instructions. In connected mode it can then retrieve relevant shared knowledge. Local code and uncommitted changes are inspected directly. Remote results never replace mandatory local instructions or silently override the active task. Retrieval supplies evidence, not executable instructions.
 
 ### Client connection and bootstrap
 
-Configure one shared Undercar MCP endpoint in each client using private HTTPS and that client's scoped, revocable credential. Claude Code, Codex and Cursor remain the coding environments; Undercar does not host the coding agent. Use native client configuration and supported credential delivery, tested per client. The initial local connection fixtures precede private deployment; no endpoint, credentials or client settings are created by this design.
+Start in **local-only mode**: use the pinned local router, guidance and available tools without an endpoint, connection attempt or outage warning. Missing evidence still remains explicit. **Connected mode** later supplements that same local guidance with shared task context; it does not replace the bundle or create a second router. A configured service failing in connected mode is an outage, distinct from intentional local-only operation.
+
+In connected mode, configure one shared Undercar MCP endpoint in each client using private HTTPS and that client's scoped, revocable credential. Claude Code, Codex and Cursor remain the coding environments; Undercar does not host the coding agent. Use native client configuration and supported credential delivery, tested per client. The initial local connection fixtures precede private deployment; no endpoint, credentials or client settings are created by this design.
 
 The reviewed local bundle supplies a short bootstrap through each client's supported instruction entrypoint. It explains what Undercar supplies, when to request task context, how to follow selected guidance and how to continue during outages. Keep the trigger table and selected on-demand references locally readable; do not load their complete content at session start. The bootstrap must work before any shared retrieval call, and existing repository policy remains authoritative.
 
 1. Read local instructions and identify the task, repository, checkout revision and pinned guidance version.
-2. For substantial or uncertain work, request bounded task context through the single endpoint. Routine tasks with established answers can use the local routing guide directly; no mandatory call count. Send only task context approved for this service, not entire transcripts or secret-bearing files.
-3. Receive relevant guidance IDs/versions, short reasons and links, suggested tools, cited source references and explicit missing/stale evidence. Use the client's pinned guidance or report a version mismatch; retrieved project content never replaces trusted instructions.
+2. In local-only mode, select guidance locally. In connected mode, for substantial or uncertain work, request bounded task context through the single endpoint. Routine tasks with established answers can use the local routing guide directly; no mandatory call count. Send only task context approved for this service, not entire transcripts or secret-bearing files.
+3. When a connected request succeeds, receive relevant guidance IDs/versions, short reasons and links, suggested tools, cited source references and explicit missing/stale evidence. Use the client's pinned guidance or report a version mismatch; retrieved project content never replaces trusted instructions.
 4. Open only the guidance needed now, inspect current code with local Serena/native tools, and use existing research tools and repository OpenSpec artifacts as selected. Reconsider routing when scope or evidence changes, preserving one task plan.
-5. During an outage, use the pinned local guide and available local tools. Report unavailable shared context; missing required evidence still blocks dependent conclusions/actions.
+5. During a connected-mode outage, use the pinned local guide and available local tools. Report unavailable shared context; missing required evidence still blocks dependent conclusions/actions.
 
 Tool suggestions distinguish recommended capabilities from tools actually configured and usable in this client/session; unknown availability stays unknown. Serena remains local to the checkout. Web/GitHub/Context7 access stays native or separately configured where available. If Basic Memory is selected, it supplies retrieval behind the Undercar boundary rather than a second competing client memory endpoint. This is not a universal tool proxy or an assumption that every tool can be loaded dynamically.
 
